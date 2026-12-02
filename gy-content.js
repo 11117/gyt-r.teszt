@@ -93,6 +93,8 @@
     return (open.length > 1 ? a + '-' + b : a) + ' ' + first[0][2] + '-' + last[3];
   }
 
+  function clampSize(v) { var n = parseInt(v, 10); return (n >= 10 && n <= 100) ? n : 100; }
+
   /* ---------- HTML védelem ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var OK_TAGS = { P: 1, H2: 1, H3: 1, H4: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, BR: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1, CODE: 1, SPAN: 1, DIV: 1, BLOCKQUOTE: 1, HR: 1, SMALL: 1 };
@@ -265,7 +267,7 @@
       var card = D.createElement('div'); card.className = 'card'; card.style.cssText = 'text-align:left;line-height:1.7;margin-top:16px';
       var h = '<h2 style="margin-bottom:6px">' + esc(p.title) + '</h2>';
       if (p.date) h += '<p style="color:#888;font-size:.85rem;margin-bottom:10px">' + esc(String(p.date).slice(0, 10).replace(/-/g, '. ') + '.') + '</p>';
-      if (typeof p.image === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p.image)) h += '<img src="' + esc(p.image) + (C.rev ? '?v=' + esc(C.rev) : '') + '" alt="' + esc(p.imageAlt || '') + '" style="max-width:100%;height:auto;border-radius:12px;margin:6px 0 12px;display:block" loading="lazy">';
+      if (typeof p.image === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p.image)) h += '<img src="' + esc(p.image) + (C.rev ? '?v=' + esc(C.rev) : '') + '" alt="' + esc(p.imageAlt || '') + '" style="max-width:100%;' + (clampSize(p.imageSize) < 100 ? 'width:' + clampSize(p.imageSize) + '%;' : '') + 'height:auto;border-radius:12px;margin:6px 0 12px;display:block" loading="lazy">';
       h += '<div class="gy-post-body">' + sanitize(p.body) + '</div>';
       card.innerHTML = h;
       host.appendChild(card);
@@ -286,8 +288,9 @@
     items.forEach(function (h) {
       var html = '<div class="news-card">';
       if (h.date) html += '<div class="news-date">' + esc(huDate(h.date)) + '</div>';
-      (Array.isArray(h.images) ? h.images : []).slice(0, 10).forEach(function (p) {
-        if (typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p)) html += '<img src="' + esc(p) + (C.rev ? '?v=' + esc(C.rev) : '') + '" class="news-img" alt="" loading="lazy">';
+      (Array.isArray(h.images) ? h.images : []).slice(0, 10).forEach(function (p, ix) {
+        var sz = clampSize(Array.isArray(h.sizes) ? h.sizes[ix] : 100);
+        if (typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p)) html += '<img src="' + esc(p) + (C.rev ? '?v=' + esc(C.rev) : '') + '" class="news-img" alt="" loading="lazy"' + (sz < 100 ? ' style="width:' + sz + '%;display:block;margin:0 auto 8px"' : '') + '>';
       });
       html += '<div class="news-text-content"><h3>' + esc(h.title) + '</h3>';
       String(h.text || '').split(/\n{2,}/).forEach(function (para) { if (para.trim()) html += '<p>' + esc(para.trim()).replace(/\n/g, '<br>') + '</p>'; });
