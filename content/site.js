@@ -969,7 +969,7 @@ window.GY_CONTENT = {
    "title": "Sziasztok!",
    "date": "2026-12-02",
    "body": "\u003ch2>Sziasztok!\u003c/h2>\u003cdiv>Bemutatjuk az új címerünket.\u003c/div>\u003cdiv>\u003cbr>\u003c/div>\u003cdiv>Gyógyszertár\u003c/div>",
-   "image": "",
+   "image": "kepek/blog/odi64gsg9i.jpg",
    "imageAlt": ""
   }
  ],
@@ -1002,5 +1002,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796251559885
+ "rev": 1796251668839
 };
