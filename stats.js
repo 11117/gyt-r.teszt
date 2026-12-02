@@ -12,6 +12,14 @@
      Üresen a mérés semmit nem küld. */
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbx7eEgdMhOUJZYj8pGC5YnqfL7IfuVMsF8NWNlQ5G0nDyP3w0LV-bQG85aNogpUI4b7/exec';
 
+  /* Átvitelre előkészítve: a content/site.js "stats" blokkja választja ki a célt.
+     mode 'apps-script' (jelenlegi): ENDPOINT = Apps Script URL | mode 'firestore': firebase.projectId + firebase.apiKey (nyilvános webes azonosítók, nem titkok).
+     Firestore-ba csak létrehozás (create) engedélyezett, szigorú Security Rules-szal (lásd: firestore.rules a dokumentációban). */
+  var CFGS = (window.GY && window.GY.stats) || {};
+  var MODE = (CFGS.mode === 'firestore' && CFGS.firebase && CFGS.firebase.projectId && CFGS.firebase.apiKey) ? 'firestore' : 'apps-script';
+  if (MODE === 'firestore') ENDPOINT = 'firestore';
+  else if (typeof CFGS.endpoint === 'string' && /^https:\/\/script\.google\.com\//.test(CFGS.endpoint)) ENDPOINT = CFGS.endpoint;
+
   var CONSENT_KEY = 'gyogyszertar_cookie_v3';
   var DEDUP_MS = 1500;                                   // ugyanazt 1,5 másodpercen belül nem küldjük kétszer (csak memóriában)
   var W = window, D = document, N = navigator;
@@ -45,7 +53,7 @@
   function consentOk() {
     try {
       var d = JSON.parse(W.localStorage.getItem(CONSENT_KEY));
-      return !!(d && d.stats === true && d.ts && (Date.now() - d.ts) <= 365 * 24 * 3600 * 1000);
+      return !!(d && d.stats === true && d.ts && (d.ver || 1) === (W.GY_COOKIE_VER || 1) && (Date.now() - d.ts) <= 365 * 24 * 3600 * 1000);
     } catch (e) { return false; }
   }
 
@@ -106,10 +114,24 @@
   }
 
   function post(obj) {
+    if (MODE === 'firestore') return postFs(obj);
     try {
       W.fetch(ENDPOINT, {
         method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(obj)
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function postFs(obj) {
+    try {
+      var F = CFGS.firebase, f = {}, h = Math.floor(Date.now() / 3600000) * 3600000;   // az idő órára kerekítve
+      Object.keys(obj).forEach(function (k) { f[k] = (typeof obj[k] === 'number') ? { integerValue: String(obj[k]) } : { stringValue: String(obj[k]) }; });
+      f.t = { timestampValue: new Date(h).toISOString() };
+      f.expireAt = { timestampValue: new Date(h + 90 * 86400000).toISOString() };          // 90 nap után törlődik (Firestore TTL)
+      W.fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(F.projectId) + '/databases/(default)/documents/stat_events?key=' + encodeURIComponent(F.apiKey), {
+        method: 'POST', keepalive: true, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: f })
       }).catch(function () {});
     } catch (e) {}
   }

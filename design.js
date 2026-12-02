@@ -177,8 +177,8 @@
     if (oldS && oldS.parentNode) oldS.parentNode.removeChild(oldS);
     var st = D.createElement('style'); st.id = 'gy-ad-css'; st.textContent = CSS; D.head.appendChild(st);
     p = D.createElement('div'); p.id = 'gy-ad-panel'; p.className = 'gy-ad-panel'; p.hidden = true;
-    p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Figyelmébe ajánljuk');
-    p.innerHTML = '<div class="gy-ad-head">Figyelmébe ajánljuk:</div><div class="gy-ad-stage"></div><div class="gy-ad-dots"></div>';
+    p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Hirdetés – figyelmébe ajánljuk');
+    p.innerHTML = '<div class="gy-ad-head">Hirdetés – figyelmébe ajánljuk:</div><div class="gy-ad-stage"></div><div class="gy-ad-dots"></div>';
     var ref = hero.querySelector('.scroll-down');
     hero.insertBefore(p, ref && ref.parentNode === hero ? ref : null);
     return p;
@@ -189,7 +189,7 @@
 
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function inRange(a) { var t = today(); return !(a.from && t < a.from) && !(a.to && t > a.to); }
-  function okSrc(u) { return typeof u === 'string' && /^(https?:\/\/|[A-Za-z0-9_\-.\/ %]+$)/.test(u) && !/^\s*(javascript|data):/i.test(u); }
+  function okSrc(u) { return typeof u === 'string' && /^(https?:\/\/|[A-Za-z0-9_\-.\/ %?=]+$)/.test(u) && !/^\s*(javascript|data):/i.test(u); }
   function okHref(u) { return typeof u === 'string' && /^(https?:\/\/|mailto:|tel:|[A-Za-z0-9_\-.\/#?=&%]+$)/i.test(u.trim()) && !/^\s*javascript:/i.test(u); }
 
   /* ---------- forrás 1: fájlnevek (AD1.jpg, AD2.png, …) + linkek.js ---------- */
@@ -346,7 +346,7 @@
   function start() {
     panel = inject();
     if (!panel) return;
-    (CFG.forras === 'json' ? fromJson() : fromFiles()).then(build).catch(function () { diag('Hiba történt a hirdetések betöltésekor.', false); });
+    (W.GY && GY.ads() ? Promise.resolve(GY.ads()) : (CFG.forras === 'json' ? fromJson() : fromFiles())).then(build).catch(function () { diag('Hiba történt a hirdetések betöltésekor.', false); });
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
 })();

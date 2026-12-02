@@ -2,7 +2,7 @@
 // v2: network-first stratégia a HTML oldalakhoz, hogy a telepített PWA-k
 // mindig a legfrissebb verziót kapják amint van internetkapcsolat, és csak
 // offline esetén essenek vissza a gyorsítótárazott változatra.
-const CACHE_NAME = 'gondviseles-gyogyszertar-v36';
+const CACHE_NAME = 'gondviseles-gyogyszertar-v39';
 // Azok a külső (más eredetű) domainek, amelyekről betöltött, ikonokhoz/betűtípusokhoz
 // szükséges erőforrásokat (CSS, woff2 fájlok) a PWA offline használatához is
 // gyorsítótárazzuk, hogy internet nélkül is helyesen jelenjenek meg az ikonok és
@@ -31,7 +31,9 @@ const APP_SHELL = [
   'icon-192.png',
   'icon-512.png',
   'icon-512-maskable.png',
-  'stats.js'
+  'stats.js',
+  'gy-content.js',
+  'content/site.js'
 ];
 
 self.addEventListener('install', function (event) {
@@ -69,6 +71,7 @@ self.addEventListener('fetch', function (event) {
   if (req.headers.has('range')) return;
 
   const reqUrl = new URL(req.url);
+  if (reqUrl.pathname.indexOf('/admin/') !== -1) return;   // az admin felületet a service worker nem érinti
 
   if (reqUrl.origin !== self.location.origin) {
     if (OFFLINE_ASSET_HOSTS.indexOf(reqUrl.hostname) === -1) return;
@@ -96,7 +99,7 @@ self.addEventListener('fetch', function (event) {
   }
 
   // A hirdetések (hirdetesek/ mappa) mindig friss állapotban jelenjenek meg: előbb hálózat, csak offline esetén a gyorsítótár.
-  if (reqUrl.pathname.indexOf('/hirdetesek/') !== -1 || /\/(AD\d+\.(jpg|jpeg|png|webp)|linkek\.js)$/.test(reqUrl.pathname)) {
+  if (reqUrl.pathname.indexOf('/hirdetesek/') !== -1 || /\/(AD\d+\.(jpg|jpeg|png|webp)|linkek\.js)$/.test(reqUrl.pathname) || /\/content\/site\.js$/.test(reqUrl.pathname) || /\/kepek\/blog\//.test(reqUrl.pathname)) {
     event.respondWith(
       fetch(req).then(function (response) {
         if (response && response.status === 200) {

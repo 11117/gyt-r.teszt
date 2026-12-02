@@ -2,6 +2,7 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
+<script src="content/site.js"></script><script src="gy-content.js"></script>
     <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <script>window.__bip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
@@ -11,9 +12,9 @@
 <meta name="theme-color" content="#0f2a1b">
 <script>/* PWA indulás: az animáció előtt sötét takarás, hogy az app ne nyíljon meg előbb */
 (function(){try{var d=document.documentElement,w=window;
-var st=(w.navigator.standalone===true)||(w.matchMedia&&(w.matchMedia('(display-mode: standalone)').matches||w.matchMedia('(display-mode: fullscreen)').matches||w.matchMedia('(display-mode: minimal-ui)').matches));
+var st=(w.navigator.standalone===true)||(w.matchMedia&&(w.matchMedia('(display-mode: standalone)').matches));
 if(!st||/[?&]dz=off\b/.test(location.search)||(location.hash&&location.hash!=='#'))return;
-if(w.sessionStorage.getItem('dzSplash')||w.sessionStorage.getItem('dzLow')||!w.localStorage.getItem('gyogyszertar_cookie_v3'))return;
+if(w.sessionStorage.getItem('dzSplash')||w.sessionStorage.getItem('dzLow')||!(function(){try{var c=JSON.parse(w.localStorage.getItem('gyogyszertar_cookie_v3'));return c&&(c.ver||1)===(w.GY_COOKIE_VER||1)}catch(e){return false}})())return;
 if(w.matchMedia&&w.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var c=document.createElement('style');c.textContent='html.dz-pre::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:99899;background:#0f2a1b}';
 document.head.appendChild(c);d.classList.add('dz-pre');setTimeout(function(){d.classList.remove('dz-pre')},5000);}catch(e){}})();
@@ -967,7 +968,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                 </div>
                 <p style="font-size: 0.75rem; line-height: 1.5; max-width: 600px; margin: 0 auto; color: #666;">
                     Az oldalon megjelenő információk tájékoztató jellegűek. <br>
-                    A gyógyszerek kockázatairól és mellékhatásairól olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!
+                    A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!<br>Egyes szövegek és illusztrációk mesterséges intelligencia segítségével készültek; a tartalomért az üzemeltető felel (<a href="impresszum.html" style="color:inherit; text-decoration:underline;">Impresszum</a>).
                 </p>
             </div>
         </footer>
@@ -1043,7 +1044,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                 </div>
                 <p style="font-size: 0.75rem; line-height: 1.5; max-width: 600px; margin: 0 auto; color: #666;">
                     Az oldalon megjelenő információk tájékoztató jellegűek. <br>
-                    A gyógyszerek kockázatairól és mellékhatásairól olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!
+                    A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!<br>Egyes szövegek és illusztrációk mesterséges intelligencia segítségével készültek; a tartalomért az üzemeltető felel (<a href="impresszum.html" style="color:inherit; text-decoration:underline;">Impresszum</a>).
                 </p>
             </div>
         </footer>
@@ -1113,7 +1114,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                         </div>
                         <p style="font-size: 0.75rem; line-height: 1.5; max-width: 600px; margin: 0 auto; color: #666;">
                             Az oldalon megjelenő információk tájékoztató jellegűek. <br>
-                            A gyógyszerek kockázatairól és mellékhatásairól olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!
+                            A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!<br>Egyes szövegek és illusztrációk mesterséges intelligencia segítségével készültek; a tartalomért az üzemeltető felel (<a href="impresszum.html" style="color:inherit; text-decoration:underline;">Impresszum</a>).
                         </p>
                     </div>
             </footer>
@@ -1154,7 +1155,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                         </div>
                         <p style="font-size: 0.75rem; line-height: 1.5; max-width: 600px; margin: 0 auto; color: #666;">
                             Az oldalon megjelenő információk tájékoztató jellegűek. <br>
-                            A gyógyszerek kockázatairól és mellékhatásairól olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!
+                            A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!<br>Egyes szövegek és illusztrációk mesterséges intelligencia segítségével készültek; a tartalomért az üzemeltető felel (<a href="impresszum.html" style="color:inherit; text-decoration:underline;">Impresszum</a>).
                         </p>
                     </div>
             </footer>
@@ -1199,7 +1200,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                         </div>
                         <p style="font-size: 0.75rem; line-height: 1.5; max-width: 600px; margin: 0 auto; color: #666;">
                             Az oldalon megjelenő információk tájékoztató jellegűek. <br>
-                            A gyógyszerek kockázatairól és mellékhatásairól olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!
+                            A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!<br>Egyes szövegek és illusztrációk mesterséges intelligencia segítségével készültek; a tartalomért az üzemeltető felel (<a href="impresszum.html" style="color:inherit; text-decoration:underline;">Impresszum</a>).
                         </p>
                     </div>
             </footer>
@@ -1279,7 +1280,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                     <strong>Szükséges</strong>
                     <span class="gyszt-locked-badge">Mindig aktív</span>
                 </div>
-                <p>A weboldal alapvető működéséhez szükséges technikai elemek: a menü, a sütibeállítás megjegyzése, valamint a helyben, az Ön böngészőjében futó funkciók (pl. játékok legjobb eredménye) tárolása.</p>
+                <p>A weboldal alapvető működéséhez szükséges technikai elemek: a menü, a sütibeállítás megjegyzése, valamint az Ön által használt funkciók (pl. játék legjobb eredménye) helyi tárolása az Ön eszközén; ezek személyes adatot nem tartalmaznak és hozzánk nem jutnak el.</p>
             </div>
 
             <p class="gyszt-group-label">Opcionális</p>
@@ -1433,7 +1434,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                     const raw = localStorage.getItem(CONSENT_KEY);
                     if (raw) {
                         const data = JSON.parse(raw);
-                        if (data && data.ts && (Date.now() - data.ts) <= MAX_AGE && typeof data.stats === 'boolean') return data;
+                        if (data && data.ts && (Date.now() - data.ts) <= MAX_AGE && typeof data.stats === 'boolean' && (data.ver || 1) === (window.GY_COOKIE_VER || 1)) return data;
                     }
                     // Korábbi (v2) döntés: a külső tartalmakra adott válasz megmarad, de a statisztikára még nem született döntés,
                     // ezért ez nem teljes hozzájárulás (stats: false), és a sáv egyszer újra megjelenik.
@@ -1446,7 +1447,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                 } catch (e) { return null; }
             }
             function saveConsent(external, stats) {
-                const data = { necessary: true, external: !!external, stats: !!stats, ts: Date.now() };
+                const data = { necessary: true, external: !!external, stats: !!stats, ts: Date.now(), ver: window.GY_COOKIE_VER || 1 };
                 try { localStorage.setItem(CONSENT_KEY, JSON.stringify(data)); localStorage.removeItem(OLD_KEY); } catch (e) {}
                 try { window.dispatchEvent(new CustomEvent('cookieConsentDecided', { detail: data })); } catch (e) {}
                 return data;
@@ -1578,58 +1579,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
             console.error('Süti-sáv inicializálási hiba:', cookieInitErr);
         }
 
-        function updateStatus() {
-            const now = new Date();
-            const day = now.getDay();
-            const hour = now.getHours();
-            const min = now.getMinutes();
-            const totalMins = hour * 60 + min;
-
-            const dot = document.getElementById('status-dot');
-            const text = document.getElementById('status-text');
-            const next = document.getElementById('next-open-text');
-
-            if (!dot || !text || !next) return;
-
-            const napok = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
-            const nyitas1 = 480; 
-            const zaras1 = 780;  
-            const nyitas2 = 810; 
-            const zaras2 = 990;  
-
-            document.querySelectorAll('.day-row').forEach(r => r.classList.remove('today'));
-            const todayRow = document.querySelector(`.day-row[data-day="${day}"]`);
-            if(todayRow) todayRow.classList.add('today');
-
-            let isOpen = (day >= 1 && day <= 5) && 
-                         ((totalMins >= nyitas1 && totalMins < zaras1) || 
-                          (totalMins >= nyitas2 && totalMins < zaras2));
-
-            if (isOpen) {
-                dot.className = "dot dot-open";
-                text.innerText = "JELENLEG NYITVA";
-                text.style.color = "#2e7d32";
-                next.innerText = "Várjuk szeretettel!";
-            } else {
-                dot.className = "dot dot-closed";
-                text.innerText = "JELENLEG ZÁRVA";
-                text.style.color = "#c62828";
-                
-                let nextText = "";
-                if (day >= 1 && day <= 5 && totalMins < nyitas1) {
-                    nextText = "Nyitás ma: 08:00";
-                } else if (day >= 1 && day <= 5 && totalMins >= zaras1 && totalMins < nyitas2) {
-                    nextText = "Legközelebbi nyitás: 13:30";
-                } else {
-                    let nextDayIndex = (day + 1) % 7;
-                    while (nextDayIndex === 0 || nextDayIndex === 6) { 
-                        nextDayIndex = (nextDayIndex + 1) % 7; 
-                    }
-                    nextText = `Legközelebbi nyitás: ${napok[nextDayIndex]} 08:00`;
-                }
-                next.innerText = nextText;
-            }
-        }
+        function updateStatus() { if (window.GY) GY.updateStatus(); }
 
         const newsModal = document.getElementById('news-modal');
         const newsBtn = document.getElementById('news-menu-btn');
@@ -1655,7 +1605,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         const emailBtn = document.getElementById('dynamic-email-btn');
         if (emailBtn) {
             emailBtn.onclick = function() {
-                const email = "gyogyszertar76@gmail.com";
+                const email = (window.GY ? GY.contact.email : "gyogyszertar76@gmail.com");
                 const subject = "Webes kapcsolatfelvétel";
                 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
                     window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}`;
@@ -1696,44 +1646,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         setInterval(updateStatus, 30000);
 
         // Telefonpanel: a nyitvatartáshoz igazodik (ugyanazok az időpontok, mint a nyitvatartás-kártyán)
-        function updateQuickPhone() {
-            const st = document.getElementById('qp-status');
-            const sub = document.getElementById('qp-sub');
-            const call = document.getElementById('qp-call');
-            if (!st || !sub || !call) return;
-            const now = new Date();
-            const day = now.getDay();
-            const mins = now.getHours() * 60 + now.getMinutes();
-            const napok = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
-            const open = (day >= 1 && day <= 5) && ((mins >= 480 && mins < 780) || (mins >= 810 && mins < 990));
-            if (open) {
-                st.className = 'qp-status';
-                st.innerHTML = 'Jelenleg <span class="qp-open">NYITVA!</span>';
-                sub.className = 'qp-sub';
-                sub.textContent = '';
-                call.classList.remove('is-disabled');
-                call.setAttribute('href', 'tel:+3676591020');
-                call.removeAttribute('aria-disabled');
-                call.removeAttribute('tabindex');
-            } else {
-                let nextText;
-                if (day >= 1 && day <= 5 && mins < 480) nextText = 'ma 08:00';
-                else if (day >= 1 && day <= 5 && mins >= 780 && mins < 810) nextText = 'ma 13:30';
-                else {
-                    let nd = (day + 1) % 7;
-                    while (nd === 0 || nd === 6) nd = (nd + 1) % 7;
-                    nextText = napok[nd] + ' 08:00';
-                }
-                st.className = 'qp-status is-closed';
-                st.innerHTML = 'Jelenleg <span class="qp-closed">ZÁRVA!</span>';
-                sub.className = 'qp-sub is-shown';
-                sub.textContent = 'Kérjük nyitvatartási időben telefonáljon, legközelebbi nyitás: ' + nextText;
-                call.classList.add('is-disabled');
-                call.removeAttribute('href');
-                call.setAttribute('aria-disabled', 'true');
-                call.setAttribute('tabindex', '-1');
-            }
-        }
+        function updateQuickPhone() { if (window.GY) GY.updatePhone(); }
         updateQuickPhone();
         setInterval(updateQuickPhone, 30000);
     });
@@ -2198,7 +2111,7 @@ if ('serviceWorker' in navigator) {
   function cl(v){return v<0?0:v>1?1:v}
   function sm(v){v=cl(v);return v*v*(3-2*v)}
   function io(v){v=cl(v);return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2}
-  function isApp(){try{if(W.navigator.standalone===true)return true;var a=['standalone','fullscreen','minimal-ui'];for(var i=0;i<a.length;i++)if(W.matchMedia('(display-mode: '+a[i]+')').matches)return true}catch(e){}return false}
+  function isApp(){try{if(W.navigator.standalone===true)return true;var a=['standalone'];for(var i=0;i<a.length;i++)if(W.matchMedia('(display-mode: '+a[i]+')').matches)return true}catch(e){}return false}
   function whenLoaded(fn){if(D.readyState==='complete')setTimeout(fn,150);else W.addEventListener('load',function(){setTimeout(fn,150)},{once:true})}
 
   /* Képkocka-mérés: üresjáratban (próba) és az animáció közben (szaggatás-figyelő). */

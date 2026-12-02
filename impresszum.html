@@ -2,6 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
+<script src="content/site.js"></script><script src="gy-content.js"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -350,33 +351,53 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
 <main class="wrap">
 <div class="back-btn-row"><a class="back-btn" href="index.html"><svg class="ico ico-arrow-left"><use href="#ico-arrow-left"></use></svg> Vissza a főoldalra</a></div>
 
-  <div class="card" style="text-align:left; line-height:1.7;">
-    <h2 style="margin-bottom:14px;">A weboldal üzemeltetőjének adatai</h2>
-    <p><strong>Gyógyszertár / üzemeltető hivatalos neve:</strong> Ady Reinhard Siegfriedné dr., egyéni vállalkozó (Gondviselés Gyógyszertár)</p>
-    <p><strong>Székhely:</strong> 6077 Orgovány, Kossuth Lajos utca 65.</p>
+  <div class="card" id="gy-legal" data-legal="impresszum" style="text-align:left; line-height:1.7;">
+    <h2 style="margin-bottom:14px;">A szolgáltató (a weboldal üzemeltetője) adatai</h2>
+    <p><strong>Név:</strong> Ady Reinhard Siegfriedné dr., egyéni vállalkozó</p>
+    <p><strong>A gyógyszertár neve:</strong> Gondviselés Gyógyszertár</p>
+    <p><strong>Székhely és telephely (a gyógyszertár működési helye):</strong> 6077 Orgovány, Kossuth Lajos utca 65.</p>
     <p><strong>Postai cím:</strong> 6077 Orgovány, Kossuth Lajos utca 65.</p>
     <p><strong>E-mail:</strong> <a href="mailto:gyogyszertar76@gmail.com" style="color:#00824b;">gyogyszertar76@gmail.com</a></p>
     <p><strong>Telefonszám:</strong> <a href="tel:+3676591020" style="color:#00824b;">+36 76 591 020</a></p>
     <p><strong>Adószám:</strong> 44140023-2-23</p>
     <p><strong>Egyéni vállalkozói nyilvántartási szám:</strong> 6098455</p>
-    <p style="font-size:0.85rem; color:#888;">A gyógyszertár működési engedélyének száma jelen tájékoztató elkészültekor nem állt ellenőrzött formában rendelkezésre; ennek feltüntetése a gyógyszertár vezetőjének ellenőrzése és megadása után pótolható.</p>
+    <p><strong>Nyilvántartásba vevő szerv:</strong> Nemzeti Adó- és Vámhivatal (NAV), egyéni vállalkozók nyilvántartása (nyilvános lekérdezés: <a href="https://evny.nav.gov.hu/portal/" target="_blank" rel="noopener" style="color:#00824b;">evny.nav.gov.hu</a>)</p>
+
+    <h2 style="margin:26px 0 14px;">Tevékenység, működési engedély, szakmai adatok</h2>
+    <p><strong>Tevékenység:</strong> közforgalmú gyógyszertári szolgáltatás (gyógyszerellátás), amely jogszabály alapján engedélyköteles.</p>
+    <p><strong>Működési engedély:</strong> a gyógyszertár működési engedélyét az egyéni vállalkozóként működtető gyógyszerész, Ady Reinhard Siegfriedné dr. kapta; az engedély a működtető vállalkozó nevére szól, a gyógyszertárnak a vállalkozói nyilvántartási számtól elkülönülő, önálló engedélyszáma nincs. Az engedély (kivonata) a gyógyszertár officinájában, jól látható helyen megtekinthető.</p>
+    <p><strong>Engedélyező és szakmai felügyeleti hatóság:</strong> Nemzeti Népegészségügyi és Gyógyszerészeti Központ (NNGYK), 1097 Budapest, Albert Flórián út 2–6., <a href="https://nnk.gov.hu" target="_blank" rel="noopener" style="color:#00824b;">nnk.gov.hu</a></p>
+    <p><strong>Szakmai érdekképviseleti szerv (kamara):</strong> a szolgáltató tagja a Magyar Gyógyszerész Kamarának (<a href="https://www.mgyk.hu" target="_blank" rel="noopener" style="color:#00824b;">www.mgyk.hu</a>).</p>
+    <p><strong>Szakképzettség:</strong> okleveles gyógyszerész; a képesítés megszerzésének helye: Magyarország.</p>
+    <p><strong>A szakma gyakorlására irányadó szakmai szabályok:</strong> a biztonságos és gazdaságosabb gyógyszer- és gyógyászatisegédeszköz-ellátás, valamint a gyógyszerforgalmazás általános szabályairól szóló 2006. évi XCVIII. törvény (<a href="https://net.jogtar.hu/gyftv" target="_blank" rel="noopener" style="color:#00824b;">elérhető</a>), a gyógyszertárak működéséről szóló 41/2007. (IX. 19.) EüM rendelet (<a href="https://njt.jog.gov.hu/jogszabaly/2007-41-20-0B" target="_blank" rel="noopener" style="color:#00824b;">elérhető</a>), valamint a Magyar Gyógyszerész Kamara szakmai és etikai szabályai (<a href="https://www.mgyk.hu" target="_blank" rel="noopener" style="color:#00824b;">www.mgyk.hu</a>).</p>
 
     <h2 style="margin:26px 0 14px;">A weboldal technikai üzemeltetése</h2>
     <p><strong>A weboldal tervezése és fejlesztése:</strong> Vetési Ábel Márk</p>
-    <p>A fejlesztő az oldalt magánszemélyként, térítésmentesen bocsátja az adatkezelő rendelkezésére. Ez a közreműködés önmagában nem mentesíti az adatkezelőt (a gyógyszertárat) az általa a weboldalon közzétett tartalmakért – így különösen az egészségügyi jellegű információkért – fennálló felelőssége alól; az adatkezelő felelős azért, hogy a weboldalon megjelenő tartalom megfeleljen a rá vonatkozó jogszabályi előírásoknak.</p>
-    <p><strong>Fejlesztő elérhetősége:</strong> v.abel.mark.info@gmail.com</p>
-    <p><strong>Tárhelyszolgáltató:</strong> GitHub, Inc. (GitHub Pages szolgáltatás) – 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA</p>
-    <h2 style="margin:26px 0 14px;">Jogi nyilatkozat</h2>
-    <p>A weboldalon található tartalmak (szövegek, képek, illusztrációk) szerzői jogi védelem alatt állnak. Azok üzletszerű másolása, terjesztése az üzemeltető előzetes írásbeli engedélye nélkül tilos; ez nem érinti a szerzői jogi törvény alapján egyébként is megengedett idézési, magáncélú másolási és egyéb szabad felhasználási eseteket.</p>
-    <p>A weboldalon szereplő egészségügyi jellegű tartalmak (pl. panasz-tájékoztató, receptek, blogbejegyzések) kizárólag általános tájékoztatást szolgálnak, nem helyettesítik az orvosi diagnózist vagy a személyre szabott gyógyszerészi tanácsadást.</p>
-    <p>Tájékoztatjuk a látogatókat, hogy a weboldal egyes elemeinek (így egyes szövegek, illusztrációk) fejlesztéséhez mesterséges intelligencia eszközöket is felhasználtunk. Ez nem jelenti azt, hogy a gyógyszertár mentesülne az így közzétett tartalmak – különösen az egészségügyi vonatkozású információk – szakmai ellenőrzésének felelőssége alól; a közzétett tartalmak szakmai helytállóságáért az adatkezelő (a gyógyszertár) felel.</p>
+    <p><strong>Fejlesztő elérhetősége:</strong> <a href="mailto:v.abel.mark.info@gmail.com" style="color:#00824b;">v.abel.mark.info@gmail.com</a></p>
+    <p><strong>Tárhelyszolgáltató:</strong> GitHub, Inc. (GitHub Pages szolgáltatás), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA</p>
+    <p><strong>Tárhelyszolgáltató elektronikus elérhetősége:</strong> <a href="https://support.github.com/contact" target="_blank" rel="noopener" style="color:#00824b;">support.github.com/contact</a> (ügyfélszolgálat); adatvédelmi kérdésekben: <a href="mailto:privacy@github.com" style="color:#00824b;">privacy@github.com</a></p>
 
-    <h2 style="margin:26px 0 14px;">Panaszkezelés</h2>
-    <p>A weboldallal vagy a gyógyszertár működésével kapcsolatos panaszát megteheti írásban a <a href="mailto:gyogyszertar76@gmail.com" style="color:#00824b;">gyogyszertar76@gmail.com</a> e-mail címen, vagy postai úton a gyógyszertár székhelyén (6077 Orgovány, Kossuth Lajos utca 65.). A panaszt a lehető legrövidebb időn, de legfeljebb 30 napon belül kivizsgáljuk, és a megadott elérhetőségen választ adunk. Fogyasztóvédelmi kérdésben az Ön lakóhelye szerint illetékes vármegyei kormányhivatal fogyasztóvédelmi hatósága, gyógyszertári szakmai működéssel kapcsolatban a mindenkor illetékes gyógyszerészeti szakigazgatási szerv (jelenleg: Nemzeti Népegészségügyi és Gyógyszerészeti Központ) jár el; ezek pontos, aktuális elérhetőségét kérjük a hivatalos honlapjukon ellenőrizni. Részletes adatvédelmi tájékoztatás az <a href="adatkezeles.html" style="color:#00824b; font-weight:700;">Adatkezelési tájékoztatóban</a> található.</p>
+    <h2 style="margin:26px 0 14px;">A weboldal célja és használatának feltételei</h2>
+    <p><strong>1. Cél.</strong> A weboldal a gyógyszertár bemutatására, nyitvatartásának és szolgáltatásainak közlésére, valamint általános egészségügyi ismeretterjesztésre szolgál. A weboldalon keresztül gyógyszer vagy más termék rendelése, megvásárlása nem lehetséges, a weboldal vényköteles gyógyszert nem ajánl és nem értékesít.</p>
+    <p><strong>2. Nem orvosi vagy gyógyszerészi tanács.</strong> A weboldalon található egészségügyi jellegű tartalmak (pl. panasz-tájékoztató, „Web gyógyszerész”, receptek, kvíz, játékok, blogbejegyzések) általános ismeretterjesztő tájékoztatást nyújtanak. Nem helyettesítik az orvosi vizsgálatot, a diagnózist vagy a személyre szabott gyógyszerészi tanácsadást, és nem tekinthetők betegség felismerésére, kezelésére szolgáló eszköznek vagy orvostechnikai szoftvernek. Panaszai esetén forduljon orvosához vagy kérjen tanácsot a gyógyszertárban; sürgős vagy életveszélyes állapot gyanúja esetén hívja a 112-es segélyhívó számot.</p>
+    <p><strong>3. Hirdetések, akciók, gyógyszerek.</strong> A weboldalon a gyógyszertár saját ajánlói és akciói „Hirdetés – Figyelmébe ajánljuk” jelöléssel jelennek meg. Vényköteles gyógyszer reklámja a weboldalon nem jelenhet meg. Vény nélkül kiadható gyógyszer reklámja kizárólag az emberi felhasználásra kerülő gyógyszerek reklámozásáról szóló 64/2003. (X. 31.) ESZCSM rendelet szerinti figyelmeztetéssel tehető közzé: <em>„A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!”</em></p>
+    <p><strong>4. Mesterséges intelligencia.</strong> A weboldal egyes szövegeinek és illusztrációinak elkészítéséhez mesterséges intelligencia eszközöket is felhasználtunk, amelyet az oldalak láblécében is jelzünk. A közzétett tartalmakért – különösen az egészségügyi vonatkozású információkért – a szolgáltató (a gyógyszertár üzemeltetője) felel; a fejlesztő közreműködése ezt a felelősséget nem érinti.</p>
+    <p><strong>5. Szerzői jog.</strong> A weboldal tartalma (szövegek, képek, grafikák, illusztrációk, programkód) szerzői jogi védelem alatt állhat. Üzletszerű másolása, terjesztése, átdolgozása az üzemeltető előzetes írásbeli engedélye nélkül tilos; ez nem érinti a szerzői jogi törvény alapján egyébként megengedett szabad felhasználási eseteket (pl. idézés, magáncélú másolás). A színezők és letölthető anyagok magáncélú, nem üzletszerű felhasználásra szolgálnak.</p>
+    <p><strong>6. Külső tartalmak és hivatkozások.</strong> A weboldal külső szolgáltatások tartalmait (Google Térkép, Szimpatika-akciók) csak az Ön hozzájárulása után jeleníti meg, és más szolgáltatók oldalaira (pl. közösségi oldalak, hatósági felületek) mutató hivatkozásokat tartalmaz. Ezek tartalmáért és adatkezeléséért az adott szolgáltató felel.</p>
+    <p><strong>7. Felelősség.</strong> A szolgáltató a weboldal tartalmának pontosságára törekszik, de az információk változhatnak (pl. nyitvatartás, akciók). A felelősség korlátozása nem terjed ki arra, amit jogszabály szerint kizárni nem lehet (így különösen a szándékosan okozott, valamint az életet, testi épséget, egészséget megkárosító károkért való felelősségre).</p>
+    <p><strong>8. Módosítás.</strong> A szolgáltató e tájékoztatást és a weboldal tartalmát a jogszabályi vagy működési változásoknak megfelelően módosíthatja; a mindenkor hatályos szöveg ezen az oldalon érhető el.</p>
+
+    <h2 style="margin:26px 0 14px;">Panaszkezelés és fogyasztói jogviták</h2>
+    <p><strong>Panasz a szolgáltatónál:</strong> a weboldallal vagy a gyógyszertár működésével kapcsolatos panaszát megteheti írásban a <a href="mailto:gyogyszertar76@gmail.com" style="color:#00824b;">gyogyszertar76@gmail.com</a> e-mail címen, postai úton a gyógyszertár székhelyén (6077 Orgovány, Kossuth Lajos utca 65.), illetve szóban a gyógyszertárban vagy telefonon (+36 76 591 020). Az írásbeli panaszt a lehető legrövidebb időn, de legfeljebb 30 napon belül érdemben megválaszoljuk.</p>
+    <p><strong>Fogyasztóvédelmi hatóság:</strong> Bács-Kiskun Vármegyei Kormányhivatal Közlekedési, Műszaki Engedélyezési és Fogyasztóvédelmi Főosztály, Fogyasztóvédelmi Osztály, 6000 Kecskemét, Szent István krt. 19/A., telefon: (76) 795-710, e-mail: <a href="mailto:fogyasztovedelem@bacs.gov.hu" style="color:#00824b;">fogyasztovedelem@bacs.gov.hu</a></p>
+    <p><strong>Békéltető testület:</strong> a gyógyszertár székhelye szerint illetékes Csongrád-Csanád Vármegyei Békéltető Testület (illetékességi területe Bács-Kiskun vármegyére is kiterjed), 6721 Szeged, Párizsi krt. 8–12., <a href="https://www.bekeltetes-csongrad.hu" target="_blank" rel="noopener" style="color:#00824b;">www.bekeltetes-csongrad.hu</a>. A békéltető testületek elérhetőségei a <a href="https://www.bekeltetes.hu" target="_blank" rel="noopener" style="color:#00824b;">www.bekeltetes.hu</a> oldalon is megtalálhatók. A fogyasztó a lakóhelye vagy tartózkodási helye szerint illetékes békéltető testülethez is fordulhat. A békéltető testületi eljárás nem zárja ki az igények bírósági úton való érvényesítését.</p>
+    <p><strong>Gyógyszertári szakmai működéssel kapcsolatos panasz:</strong> a Nemzeti Népegészségügyi és Gyógyszerészeti Központ (NNGYK, 1097 Budapest, Albert Flórián út 2–6., <a href="https://nnk.gov.hu" target="_blank" rel="noopener" style="color:#00824b;">nnk.gov.hu</a>), valamint a Magyar Gyógyszerész Kamara.</p>
+    <p><strong>Adatvédelmi panasz:</strong> a Nemzeti Adatvédelmi és Információszabadság Hatóságnál (NAIH), részletek az <a href="adatkezeles.html#jogorvoslat" style="color:#00824b; font-weight:700;">Adatkezelési és süti tájékoztatóban</a>.</p>
 
     <h2 style="margin:26px 0 14px;">Kapcsolódó tájékoztatók</h2>
     <p><a href="adatkezeles.html" style="color:#00824b; font-weight:700;">Adatkezelési és süti tájékoztató megnyitása</a></p>
     <p><a href="index.html#gyszt-sutibeallitasok" onclick="if(typeof openCookieSettings==='function'){openCookieSettings();return false}" style="color:#00824b; font-weight:700;">Sütibeállítások megnyitása</a></p>
+    <p style="margin-top:18px; font-size:0.85rem; color:#888;">Utoljára frissítve: 2026. november 30.</p>
   </div>
   <div class="back-btn-row bottom">
     <a class="back-btn" href="index.html"><svg class="ico ico-arrow-left"><use href="#ico-arrow-left"></use></svg> Vissza a főoldalra</a>
@@ -396,7 +417,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
     </div>
     <p style="font-size: 0.75rem; line-height: 1.5; max-width: 600px; margin: 0 auto; color: #666;">
       Az oldalon megjelenő információk tájékoztató jellegűek. <br>
-      A gyógyszerek kockázatairól és mellékhatásairól olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!
+      A kockázatokról és a mellékhatásokról olvassa el a betegtájékoztatót, vagy kérdezze meg kezelőorvosát, gyógyszerészét!<br>Egyes szövegek és illusztrációk mesterséges intelligencia segítségével készültek; a tartalomért az üzemeltető felel (<a href="impresszum.html" style="color:inherit; text-decoration:underline;">Impresszum</a>).
     </p>
   </div>
 </footer>
@@ -438,7 +459,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
                     <strong>Szükséges</strong>
                     <span class="gyszt-locked-badge">Mindig aktív</span>
                 </div>
-                <p>A weboldal alapvető működéséhez szükséges technikai elemek: a menü, a sütibeállítás megjegyzése, valamint a helyben, az Ön böngészőjében futó funkciók (pl. játékok legjobb eredménye) tárolása.</p>
+                <p>A weboldal alapvető működéséhez szükséges technikai elemek: a menü, a sütibeállítás megjegyzése, valamint az Ön által használt funkciók (pl. játék legjobb eredménye) helyi tárolása az Ön eszközén; ezek személyes adatot nem tartalmaznak és hozzánk nem jutnak el.</p>
             </div>
 
             <p class="gyszt-group-label">Opcionális</p>
@@ -518,7 +539,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
                     const raw = localStorage.getItem(CONSENT_KEY);
                     if (raw) {
                         const data = JSON.parse(raw);
-                        if (data && data.ts && (Date.now() - data.ts) <= MAX_AGE && typeof data.stats === 'boolean') return data;
+                        if (data && data.ts && (Date.now() - data.ts) <= MAX_AGE && typeof data.stats === 'boolean' && (data.ver || 1) === (window.GY_COOKIE_VER || 1)) return data;
                     }
                     // Korábbi (v2) döntés: a külső tartalmakra adott válasz megmarad, de a statisztikára még nem született döntés,
                     // ezért ez nem teljes hozzájárulás (stats: false), és a sáv egyszer újra megjelenik.
@@ -531,7 +552,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
                 } catch (e) { return null; }
             }
             function saveConsent(external, stats) {
-                const data = { necessary: true, external: !!external, stats: !!stats, ts: Date.now() };
+                const data = { necessary: true, external: !!external, stats: !!stats, ts: Date.now(), ver: window.GY_COOKIE_VER || 1 };
                 try { localStorage.setItem(CONSENT_KEY, JSON.stringify(data)); localStorage.removeItem(OLD_KEY); } catch (e) {}
                 try { window.dispatchEvent(new CustomEvent('cookieConsentDecided', { detail: data })); } catch (e) {}
                 return data;
