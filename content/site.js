@@ -968,5 +968,21 @@ window.GY_CONTENT = {
  "blog": [],
  "stats": {
   "mode": "apps-script"
- }
+ },
+ "hirek": [
+  {
+   "title": "Üdvözöljük oldalunkon!",
+   "date": "2026-02-02",
+   "text": "Elindult a Gondviselés Gyógyszertár megújult weboldala. Itt mindig megtalálja aktuális híreinket és akcióinkat.",
+   "images": [
+    "kepek/hirek/udvozoljuk.jpg"
+   ],
+   "refs": [
+    "kepek/hirek/udvozoljuk.jpg"
+   ],
+   "fbUrl": "",
+   "fbLabel": "",
+   "fbHide": false
+  }
+ ]
 };
