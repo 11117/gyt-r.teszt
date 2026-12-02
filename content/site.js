@@ -989,9 +989,18 @@ window.GY_CONTENT = {
    "fbHide": false
   }
  ],
- "hirdetesek": [],
+ "hirdetesek": [
+  {
+   "src": "hirdetesek/AD1.jpg",
+   "href": "receptek.html",
+   "alt": "Receptek-diétás és egészséges receptgyűjtemény",
+   "from": "",
+   "to": "",
+   "newTab": false
+  }
+ ],
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796251352606
+ "rev": 1796251559885
 };
