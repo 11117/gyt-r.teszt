@@ -99,7 +99,7 @@ self.addEventListener('fetch', function (event) {
   }
 
   // A hirdetések (hirdetesek/ mappa) mindig friss állapotban jelenjenek meg: előbb hálózat, csak offline esetén a gyorsítótár.
-  if (reqUrl.pathname.indexOf('/hirdetesek/') !== -1 || /\/(AD\d+\.(jpg|jpeg|png|webp)|linkek\.js)$/.test(reqUrl.pathname) || /\/content\/site\.js$/.test(reqUrl.pathname) || /\/kepek\/blog\//.test(reqUrl.pathname)) {
+  if (reqUrl.pathname.indexOf('/hirdetesek/') !== -1 || /\/(AD\d+\.(jpg|jpeg|png|webp)|linkek\.js)$/.test(reqUrl.pathname) || /\/content\/site\.js$/.test(reqUrl.pathname) || /\/kepek\//.test(reqUrl.pathname)) {
     event.respondWith(
       fetch(req).then(function (response) {
         if (response && response.status === 200) {

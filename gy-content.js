@@ -272,6 +272,34 @@
     });
   }
 
+
+  /* ---------- hírek (főoldali hírablak) ---------- */
+  var MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+  function huDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '. ' + MONTHS[+m[2] - 1] + ' ' + m[3] + '.' : ''; }
+  function renderNews() {
+    var host = D.getElementById('gy-news');
+    if (!host || !Array.isArray(C.hirek)) return;
+    var items = C.hirek.filter(function (h) { return h && typeof h.title === 'string' && h.title.trim(); })
+      .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+    host.innerHTML = '';
+    if (!items.length) { host.innerHTML = '<div class="news-card"><div class="news-text-content"><p>Jelenleg nincs új hír.</p></div></div>'; return; }
+    items.forEach(function (h) {
+      var html = '<div class="news-card">';
+      if (h.date) html += '<div class="news-date">' + esc(huDate(h.date)) + '</div>';
+      (Array.isArray(h.images) ? h.images : []).slice(0, 10).forEach(function (p) {
+        if (typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p)) html += '<img src="' + esc(p) + (C.rev ? '?v=' + esc(C.rev) : '') + '" class="news-img" alt="" loading="lazy">';
+      });
+      html += '<div class="news-text-content"><h3>' + esc(h.title) + '</h3>';
+      String(h.text || '').split(/\n{2,}/).forEach(function (para) { if (para.trim()) html += '<p>' + esc(para.trim()).replace(/\n/g, '<br>') + '</p>'; });
+      if (!h.fbHide) {
+        var url = cleanUrl(h.fbUrl, contact.facebook), label = str(h.fbLabel, 'Megtekintés Facebookon', 60);
+        html += '<div class="news-links"><a href="' + esc(url) + '" class="news-link-btn fb-color" target="_blank" rel="noopener">' + esc(label) + '</a></div>';
+      }
+      html += '</div></div>';
+      host.insertAdjacentHTML('beforeend', html);
+    });
+  }
+
   /* ---------- hirdetések ---------- */
   function ads() {                // null = nincs szerkesztett lista (a régi AD-fájlos keresés marad)
     if (!Array.isArray(C.hirdetesek)) return null;
@@ -295,6 +323,7 @@
   function init() {
     try { renderLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
+    try { renderNews(); } catch (e) {}
     try { renderHoursTable(); } catch (e) {}
     try { replaceTexts(D.body); } catch (e) {}
     try { updatePhone(); updateStatus(); } catch (e) {}
