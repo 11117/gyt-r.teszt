@@ -1,6 +1,5 @@
 window.GY_CONTENT = {
  "schema": 1,
- "rev": 1,
  "cookieVersion": 1,
  "contact": {
   "phone": "+36 76 591 020",
@@ -966,23 +965,37 @@ window.GY_CONTENT = {
   }
  ],
  "blog": [],
- "stats": {
-  "mode": "apps-script"
- },
  "hirek": [
   {
    "title": "Üdvözöljük oldalunkon!",
    "date": "2026-02-02",
    "text": "Elindult a Gondviselés Gyógyszertár megújult weboldala. Itt mindig megtalálja aktuális híreinket és akcióinkat.",
    "images": [
-    "kepek/hirek/udvozoljuk.jpg"
+    "kepek/hirek/s0dyl3leoz-6k426vo0uk.jpg"
    ],
    "refs": [
-    "kepek/hirek/udvozoljuk.jpg"
+    "kepek/hirek/s0dyl3leoz-6k426vo0uk.jpg"
+   ],
+   "sizes": [
+    100
    ],
    "fbUrl": "",
    "fbLabel": "",
    "fbHide": false
   }
- ]
+ ],
+ "hirdetesek": [
+  {
+   "src": "hirdetesek/AD1.jpg",
+   "href": "receptek.html",
+   "alt": "Receptek-diétás és egészséges receptgyűjtemény",
+   "from": "",
+   "to": "",
+   "newTab": false
+  }
+ ],
+ "stats": {
+  "mode": "apps-script"
+ },
+ "rev": 1796252672214
 };
