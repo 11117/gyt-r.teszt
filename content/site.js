@@ -1,6 +1,5 @@
 window.GY_CONTENT = {
  "schema": 1,
- "rev": 1,
  "cookieVersion": 1,
  "contact": {
   "phone": "+36 76 591 020",
@@ -965,24 +964,34 @@ window.GY_CONTENT = {
    "allergens": "tej (ha tejjel készül)"
   }
  ],
- "blog": [],
- "stats": {
-  "mode": "apps-script"
- },
+ "blog": [
+  {
+   "title": "Sziasztok!",
+   "date": "2026-12-02",
+   "body": "\u003ch2>Sziasztok!\u003c/h2>\u003cdiv>Bemutatjuk az új címerünket.\u003c/div>\u003cdiv>\u003cbr>\u003c/div>\u003cdiv>Gyógyszertár\u003c/div>",
+   "image": "",
+   "imageAlt": ""
+  }
+ ],
  "hirek": [
   {
    "title": "Üdvözöljük oldalunkon!",
    "date": "2026-02-02",
    "text": "Elindult a Gondviselés Gyógyszertár megújult weboldala. Itt mindig megtalálja aktuális híreinket és akcióinkat.",
    "images": [
-    "kepek/hirek/udvozoljuk.jpg"
+    "kepek/hirek/s0dyl3leoz-6k426vo0uk.jpg"
    ],
    "refs": [
-    "kepek/hirek/udvozoljuk.jpg"
+    "kepek/hirek/s0dyl3leoz-6k426vo0uk.jpg"
    ],
    "fbUrl": "",
    "fbLabel": "",
    "fbHide": false
   }
- ]
+ ],
+ "hirdetesek": [],
+ "stats": {
+  "mode": "apps-script"
+ },
+ "rev": 1796251352606
 };
