@@ -774,16 +774,16 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
     <!-- NÉZET 1: FŐOLDAL (INDEX) -->
     <div id="view-index" class="page-view active">
         <div class="hero">
-            <h1>Gondviselés Gyógyszertár</h1>
-            <p>Gyógyszerellátás és szakértelem Orgovány szívében</p>
+            <h1 data-gy="hero.cim">Gondviselés Gyógyszertár</h1>
+            <p data-gy="hero.alcim">Gyógyszerellátás és szakértelem Orgovány szívében</p>
             <a href="#akciok-szekcio" class="scroll-down">
-                <span>Görgessen a részletekért</span>
+                <span data-gy="hero.gorgess">Görgessen a részletekért</span>
                 <svg class="ico ico-chevron-down fas"><use href="#ico-chevron-down"></use></svg>
             </a>
         </div>
 
         <section id="akciok-szekcio" style="background-color: #ffffff; border-bottom: 1px solid #eee;">
-            <h2 class="section-title">Aktuális akcióink</h2>
+            <h2 class="section-title" data-gy="cim.akciok">Aktuális akcióink</h2>
             <div class="szimp-stage">
             <button type="button" class="szimp-nav-btn up" data-szimp-nav="up" aria-label="Vissza a kezdőlapra"><svg class="ico ico-chevron-up fas"><use href="#ico-chevron-up"></use></svg></button>
             <div class="szimpatika-frame-wrap ext-embed">
@@ -808,15 +808,15 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         </section>
 
         <section id="szolgaltatasok">
-            <h2 class="section-title">Szolgáltatások</h2>
+            <h2 class="section-title" data-gy="cim.szolg">Szolgáltatások</h2>
             <div class="services-info">
-                <div class="svc-two"><div class="svc-box" style="display:flex; align-items:center; gap:8px;"><span class="svc-badge"><svg class="ico ico-staff-snake"><use href="#ico-staff-snake"></use></svg></span><div><ul style="margin:3px 0 0; padding-left:18px; list-style:disc;"><li><strong>Gyógyszer</strong></li><li><strong>Gyógyhatású készítmény</strong></li><li><strong>Gyógyászati segédeszköz</strong></li></ul><div style="padding-left:18px; margin-top:2px;">ellátás</div></div></div><div class="svc-box"><strong class="svc-head">Fizetési lehetőségek:</strong><div class="svc-row"><span class="svc-ic"><svg class="ico ico-money-bill-wave"><use href="#ico-money-bill-wave"></use></svg></span><span>Készpénz</span></div><div class="svc-row"><span class="svc-ic"><svg class="ico ico-credit-card"><use href="#ico-credit-card"></use></svg></span><span>Bankkártya</span></div><div class="svc-row"><span class="svc-ic"><svg class="ico ico-hand-holding-medical"><use href="#ico-hand-holding-medical"></use></svg></span><span>Egészségpénztári kártya</span></div></div></div>
-                <p style="margin-top:24px;"><svg class="ico ico-hand-holding-heart" style="color:#2E7D32;"><use href="#ico-hand-holding-heart"></use></svg> Gyógyszertárunk dolgozóinak legfőbb hivatása a gyógyítás, illetve az egészség megőrzése.</p><br>
+                <div class="svc-two"><div class="svc-box" style="display:flex; align-items:center; gap:8px;"><span class="svc-badge"><svg class="ico ico-staff-snake"><use href="#ico-staff-snake"></use></svg></span><div><ul style="margin:3px 0 0; padding-left:18px; list-style:disc;"><li><strong data-gy="szolg.gyogyszer">Gyógyszer</strong></li><li><strong data-gy="szolg.gyogyhat">Gyógyhatású készítmény</strong></li><li><strong data-gy="szolg.segedeszkoz">Gyógyászati segédeszköz</strong></li></ul><div style="padding-left:18px; margin-top:2px;" data-gy="szolg.ellatas">ellátás</div></div></div><div class="svc-box"><strong class="svc-head" data-gy="szolg.fizetes">Fizetési lehetőségek:</strong><div class="svc-row"><span class="svc-ic"><svg class="ico ico-money-bill-wave"><use href="#ico-money-bill-wave"></use></svg></span><span data-gy="szolg.keszpenz">Készpénz</span></div><div class="svc-row"><span class="svc-ic"><svg class="ico ico-credit-card"><use href="#ico-credit-card"></use></svg></span><span data-gy="szolg.kartya">Bankkártya</span></div><div class="svc-row"><span class="svc-ic"><svg class="ico ico-hand-holding-medical"><use href="#ico-hand-holding-medical"></use></svg></span><span data-gy="szolg.egeszsegpenztar">Egészségpénztári kártya</span></div></div></div>
+                <p style="margin-top:24px;"><svg class="ico ico-hand-holding-heart" style="color:#2E7D32;"><use href="#ico-hand-holding-heart"></use></svg> <span data-gy="szolg.hivatas">Gyógyszertárunk dolgozóinak legfőbb hivatása a gyógyítás, illetve az egészség megőrzése.</span></p><br>
                 
-                <p><svg class="ico ico-tags" style="color:#2E7D32;"><use href="#ico-tags"></use></svg> Havonta megújuló <strong>AKCIÓ</strong>kkal is várjuk Kedves Betegeinket!<br><i><small>(Gyógyszertárunk a Szimpatika hálózat tagja)</small></i></p>
+                <p><svg class="ico ico-tags" style="color:#2E7D32;"><use href="#ico-tags"></use></svg> <span data-gy="szolg.akcio">Havonta megújuló <strong>AKCIÓ</strong>kkal is várjuk Kedves Betegeinket!</span><br><i><small data-gy="szolg.szimpatika">(Gyógyszertárunk a Szimpatika hálózat tagja)</small></i></p>
 
                 <div style="margin-top:26px;">
-                    <strong style="display:block; margin-bottom:12px;">Online szolgáltatásaink:</strong>
+                    <strong style="display:block; margin-bottom:12px;" data-gy="szolg.online">Online szolgáltatásaink:</strong>
                     <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
                         <a href="web-gyogyszeresz.html" style="display:inline-flex; align-items:center; gap:8px; background:#365a7d; color:#fff; padding:10px 20px; border-radius:50px; text-decoration:none; font-weight:700; font-size:0.9rem;"><svg class="ico ico-laptop-medical"><use href="#ico-laptop-medical"></use></svg> Web gyógyszerész</a>
                         <a href="#jatekok" style="display:inline-flex; align-items:center; gap:8px; background:#2E7D32; color:#fff; padding:10px 20px; border-radius:50px; text-decoration:none; font-weight:700; font-size:0.9rem;"><svg class="ico ico-puzzle-piece"><use href="#ico-puzzle-piece"></use></svg> Ismeretterjesztő játékok</a>
@@ -825,7 +825,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
             </div>
 
             <div class="reviews-wrap">
-                <div class="testimonial-caption">Betegeink mondták rólunk:</div>
+                <div class="testimonial-caption" data-gy="vel.cim">Betegeink mondták rólunk:</div>
                 <div class="testimonial-slider" id="testimonial-slider">
                     <div class="testimonial-slide active">
                         <div class="testimonial-stars"><svg class="ico ico-star"><use href="#ico-star"></use></svg><svg class="ico ico-star"><use href="#ico-star"></use></svg><svg class="ico ico-star"><use href="#ico-star"></use></svg><svg class="ico ico-star"><use href="#ico-star"></use></svg><svg class="ico ico-star"><use href="#ico-star"></use></svg></div>
@@ -845,17 +845,17 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                 </div>
                 <div class="testimonial-dots" id="testimonial-dots"></div>
 
-                <div class="reviews-caption" style="margin-top:36px;"><svg class="ico ico-google"><use href="#ico-google"></use></svg> Google-értékelések</div>
+                <div class="reviews-caption" style="margin-top:36px;"><svg class="ico ico-google"><use href="#ico-google"></use></svg> <span data-gy="vel.googlecim">Google-értékelések</span></div>
                 <div class="reviews-card">
-                    <p class="reviews-cta">Az Ön véleménye fontos számunkra – ha elégedett volt a kiszolgálással, kérjük, értékeljen minket a Google-on is!</p>
+                    <p class="reviews-cta" data-gy="vel.cta">Az Ön véleménye fontos számunkra – ha elégedett volt a kiszolgálással, kérjük, értékeljen minket a Google-on is!</p>
                     <div class="reviews-btns">
-                        <a class="reviews-btn secondary" href="https://search.google.com/local/reviews?placeid=ChIJ32kFuKPJQ0cR9YqPs_fcol4" rel="noopener">Összes vélemény megtekintése</a>
+                        <a class="reviews-btn secondary" href="https://search.google.com/local/reviews?placeid=ChIJ32kFuKPJQ0cR9YqPs_fcol4" rel="noopener"><span data-gy="vel.osszes">Összes vélemény megtekintése</span></a>
                         <a class="reviews-btn primary" href="https://search.google.com/local/writereview?placeid=ChIJ32kFuKPJQ0cR9YqPs_fcol4" rel="noopener"><svg class="ico ico-pen"><use href="#ico-pen"></use></svg> Értékelem a gyógyszertárat</a>
                     </div>
                 </div>
             </div>
             <script>
-            (function(){
+            (function(){ if (window.GY && GY.renderTestimonials) GY.renderTestimonials();
                 var slides = document.querySelectorAll('#testimonial-slider .testimonial-slide');
                 var dotsWrap = document.getElementById('testimonial-dots');
                 if (!dotsWrap || !slides.length) return;
@@ -878,7 +878,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         </section>
 
         <section id="nyitvatartas" style="background-color: #f9f9f9;">
-            <h2 class="section-title">Nyitvatartás</h2>
+            <h2 class="section-title" data-gy="cim.nyitva">Nyitvatartás</h2>
             <div class="status-card">
                 <div style="display: flex; align-items: center;">
                     <div id="status-dot" class="dot"></div>
@@ -904,7 +904,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         </section>
 
         <div id="terkep-szekcio">
-            <h2 class="section-title">Itt talál meg minket</h2>
+            <h2 class="section-title" data-gy="cim.terkep">Itt talál meg minket</h2>
             <div class="map-container">
                 <div class="map-frame-fixed ext-embed">
                     <div class="ext-placeholder" id="map-placeholder">
@@ -927,7 +927,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         </div>
 
         <section id="kapcsolat">
-            <h2 class="section-title">Kapcsolat</h2>
+            <h2 class="section-title" data-gy="cim.kapcsolat">Kapcsolat</h2>
             <div class="contact-wrapper">
                 <div class="contact-item">
                     <p>Az aktuális híreinkért kövessen Facebookon!</p>
@@ -1387,7 +1387,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
             });
         }
         
-        const vanRendkivuliHir = false; 
+        const vanRendkivuliHir = !!(window.GY && GY.newsAlert && GY.newsAlert()); 
         const emergencyIcon = document.getElementById('emergency-icon');
         const menuEmergencyIcon = document.getElementById('menu-emergency-icon');
 
@@ -1589,6 +1589,8 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
         if (newsBtn) {
             newsBtn.onclick = function() {
                 if(document.getElementById('emergency-icon')) document.getElementById('emergency-icon').style.display = 'none';
+var _mi = document.getElementById('menu-emergency-icon'); if (_mi) _mi.style.display = 'none';
+if (window.GY && GY.newsSeen) GY.newsSeen();
                 newsModal.style.display = "block";
                 document.body.style.overflow = "hidden";
                 if(checkbox) checkbox.checked = false;

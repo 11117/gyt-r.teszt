@@ -315,15 +315,69 @@
   var ver = parseInt(C.cookieVersion, 10);
   W.GY_COOKIE_VER = (ver > 0 && ver < 100000) ? ver : 1;
 
+  /* ---------- szerkeszthető főoldali szövegek (data-gy) ---------- */
+  function fmtText(v) { return esc(v).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+  function applyTexts() {
+    var T = C.szovegek; if (!T || typeof T !== 'object') return;
+    D.querySelectorAll('[data-gy]').forEach(function (el) {
+      var v = T[el.getAttribute('data-gy')];
+      if (typeof v === 'string' && v.trim()) el.innerHTML = fmtText(v.trim().slice(0, 600));
+    });
+  }
+
+  /* ---------- vélemények (csillagok száma, szöveg) ---------- */
+  var STAR = '<svg class="ico ico-star"><use href="#ico-star"></use></svg>';
+  function renderTestimonials() {
+    var host = D.getElementById('testimonial-slider');
+    if (!host || !Array.isArray(C.velemenyek)) return;
+    var list = C.velemenyek.filter(function (v) { return v && typeof v.text === 'string' && v.text.trim(); }).slice(0, 30);
+    if (!list.length) {
+      ['testimonial-slider', 'testimonial-dots'].forEach(function (id) { var e = D.getElementById(id); if (e) e.style.display = 'none'; });
+      var cap = D.querySelector('.testimonial-caption'); if (cap) cap.style.display = 'none'; return;
+    }
+    host.innerHTML = list.map(function (v, i) {
+      var n = Math.max(1, Math.min(5, parseInt(v.stars, 10) || 5)), src = str(v.source, 'Google-értékelés', 60);
+      return '<div class="testimonial-slide' + (i === 0 ? ' active' : '') + '"><div class="testimonial-stars">' + new Array(n + 1).join(STAR) + '</div><p class="testimonial-text">„' + esc(v.text.trim().slice(0, 300)) + '”</p><span class="testimonial-source">' + (/google/i.test(src) ? '<svg class="ico ico-google"><use href="#ico-google"></use></svg> ' : '') + esc(src) + '</span></div>';
+    }).join('');
+  }
+
+  /* ---------- „új hír” felkiáltójel: 3 napig pulzál, megnyitás után nem jelenik meg a következő új hírig ---------- */
+  function newestNews() {
+    if (!Array.isArray(C.hirek)) return null;
+    var l = C.hirek.filter(function (h) { return h && h.title && /^\d{4}-\d{2}-\d{2}/.test(h.date || ''); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    return l[0] || null;
+  }
+  function newsKey(h) { return String(h.date).slice(0, 10) + '|' + h.title; }
+  function newsAlert() {
+    var h = newestNews(); if (!h) return false;
+    var days = (Date.now() - new Date(String(h.date).slice(0, 10) + 'T00:00:00').getTime()) / 864e5;
+    if (!(days >= 0 && days < 3)) return false;
+    try { return localStorage.getItem('gy_hir_lattam') !== newsKey(h); } catch (e) { return true; }
+  }
+  function newsSeen() { var h = newestNews(); if (h) try { localStorage.setItem('gy_hir_lattam', newsKey(h)); } catch (e) {} }
+  var PULSE = '#emergency-icon,#menu-emergency-icon{animation:gyBang 1.3s ease-in-out infinite!important}@keyframes gyBang{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}';
+
+  /* ---------- egyedi PWA / böngésző ikon (ha fel van töltve) ---------- */
+  function applyIcons() {
+    if (!C.pwa || !C.pwa.custom) return;
+    var q = C.rev ? '?v=' + encodeURIComponent(C.rev) : '';
+    var a = D.querySelector('link[rel="apple-touch-icon"]'), i = D.querySelector('link[rel="icon"]');
+    if (a) a.setAttribute('href', 'ikon/apple-touch-icon.png' + q);
+    if (i) { i.setAttribute('href', 'ikon/icon-192.png' + q); i.setAttribute('type', 'image/png'); }
+  }
+
   /* ---------- nyilvános felület ---------- */
   W.GY = {
     contact: contact, hours: hours, days: DAYS, cookieVersion: W.GY_COOKIE_VER, content: C,
-    isOpen: isOpen, nextOpen: nextOpen, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
+    isOpen: isOpen, nextOpen: nextOpen, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
     recipes: recipes, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
     footerContact: function () { return [contact.addressShort, 'Tel.: ' + contact.phone + ' · ' + contact.email, 'gyogyszertarorgovany.hu']; }
   };
 
   function init() {
+    try { applyTexts(); } catch (e) {}
+    try { applyIcons(); } catch (e) {}
+    try { var st = D.createElement('style'); st.textContent = PULSE; D.head.appendChild(st); } catch (e) {}
     try { renderLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
     try { renderNews(); } catch (e) {}
