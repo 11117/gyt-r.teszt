@@ -16,9 +16,11 @@
      mode 'apps-script' (jelenlegi): ENDPOINT = Apps Script URL | mode 'firestore': firebase.projectId + firebase.apiKey (nyilvános webes azonosítók, nem titkok).
      Firestore-ba csak létrehozás (create) engedélyezett, szigorú Security Rules-szal (lásd: firestore.rules a dokumentációban). */
   var CFGS = (window.GY && window.GY.stats) || {};
-  var MODE = (CFGS.mode === 'firestore' && CFGS.firebase && CFGS.firebase.projectId && CFGS.firebase.apiKey) ? 'firestore' : 'apps-script';
-  if (MODE === 'firestore') ENDPOINT = 'firestore';
-  else if (typeof CFGS.endpoint === 'string' && /^https:\/\/script\.google\.com\//.test(CFGS.endpoint)) ENDPOINT = CFGS.endpoint;
+  var FBOK = !!(CFGS.firebase && CFGS.firebase.projectId && CFGS.firebase.apiKey);
+  var MODE = (CFGS.mode === 'firestore' && FBOK) ? 'firestore' : ((CFGS.mode === 'both' && FBOK) ? 'both' : 'apps-script');   // a két rendszer egymástól függetlenül is működik
+  var USE_FS = MODE !== 'apps-script', USE_AS = MODE !== 'firestore';
+  if (USE_AS && typeof CFGS.endpoint === 'string' && /^https:\/\/script\.google\.com\//.test(CFGS.endpoint)) ENDPOINT = CFGS.endpoint;
+  if (!USE_AS) ENDPOINT = 'firestore';   // csak jelző: a mérés aktív, az Apps Script nem kap adatot
 
   var CONSENT_KEY = 'gyogyszertar_cookie_v3';
   var DEDUP_MS = 1500;                                   // ugyanazt 1,5 másodpercen belül nem küldjük kétszer (csak memóriában)
@@ -114,7 +116,8 @@
   }
 
   function post(obj) {
-    if (MODE === 'firestore') return postFs(obj);
+    if (USE_FS) postFs(obj);
+    if (!USE_AS) return;
     try {
       W.fetch(ENDPOINT, {
         method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',

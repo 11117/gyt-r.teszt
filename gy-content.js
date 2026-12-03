@@ -303,6 +303,13 @@
     });
   }
 
+  function colorings() {         // null = nincs szerkesztett lista, marad a beégetett
+    if (!Array.isArray(C.szinezok)) return null;
+    var okp = /^[A-Za-z0-9_\-.\/]+$/, q = C.rev ? '?v=' + encodeURIComponent(C.rev) : '';
+    return C.szinezok.filter(function (x) { return x && okp.test(String(x.full || '')) && okp.test(String(x.thumb || '')) && /^[A-Za-z0-9_\-]{1,20}$/.test(String(x.id || '')); })
+      .map(function (x) { return { id: String(x.id), title: String(x.title || '').slice(0, 80), full: x.full + q, thumb: x.thumb + q }; });
+  }
+
   /* ---------- hirdetések ---------- */
   function ads() {                // null = nincs szerkesztett lista (a régi AD-fájlos keresés marad)
     if (!Array.isArray(C.hirdetesek)) return null;
@@ -370,7 +377,7 @@
   W.GY = {
     contact: contact, hours: hours, days: DAYS, cookieVersion: W.GY_COOKIE_VER, content: C,
     isOpen: isOpen, nextOpen: nextOpen, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
-    recipes: recipes, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
+    recipes: recipes, colorings: colorings, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
     footerContact: function () { return [contact.addressShort, 'Tel.: ' + contact.phone + ' · ' + contact.email, 'gyogyszertarorgovany.hu']; }
   };
 
