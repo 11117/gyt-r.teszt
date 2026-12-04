@@ -84,6 +84,15 @@
   function hoursText(d) {
     return hours[d].length ? hours[d].map(function (s) { return s[2] + ' - ' + s[3]; }).join(' | ') : 'ZÁRVA';
   }
+  function hoursCompact() {         // pl. ["Hétfő-Péntek: 8:00-13:00, 13:30-16:30"]
+    var order = [1, 2, 3, 4, 5, 6, 0], nm = { 1: 'Hétfő', 2: 'Kedd', 3: 'Szerda', 4: 'Csütörtök', 5: 'Péntek', 6: 'Szombat', 0: 'Vasárnap' };
+    function tx(d) { return hours[d].map(function (s) { return s[2].replace(/^0/, '') + '-' + s[3].replace(/^0/, ''); }).join(', '); }
+    var out = [], i = 0, j;
+    while (i < order.length) { var d = order[i]; if (!hours[d].length) { i++; continue; }
+      j = i; while (j + 1 < order.length && hours[order[j + 1]].length && tx(order[j + 1]) === tx(d)) j++;
+      out.push((j > i ? nm[d] + '-' + nm[order[j]] : nm[d]) + ': ' + tx(d)); i = j + 1; }
+    return out;
+  }
   function summary() {            // pl. "H-P 08:00-16:30" a meta leíráshoz
     var open = [1, 2, 3, 4, 5, 6, 0].filter(function (d) { return hours[d].length; });
     if (!open.length) return '';
@@ -376,7 +385,7 @@
   /* ---------- nyilvános felület ---------- */
   W.GY = {
     contact: contact, hours: hours, days: DAYS, cookieVersion: W.GY_COOKIE_VER, content: C,
-    isOpen: isOpen, nextOpen: nextOpen, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
+    isOpen: isOpen, nextOpen: nextOpen, hoursCompact: hoursCompact, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
     recipes: recipes, colorings: colorings, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
     footerContact: function () { return [contact.addressShort, 'Tel.: ' + contact.phone + ' · ' + contact.email, 'gyogyszertarorgovany.hu']; }
   };
