@@ -179,22 +179,31 @@
   .id-card .ic-val-taj { display:flex; align-items:center; padding:0 3px; font-size:9pt; font-weight:700; letter-spacing:.14em; }
   .id-card .ic-val-med { padding:2px 4px; font-size:1em; line-height:1.28; white-space:pre-wrap; overflow-wrap:anywhere; }
   .id-card .ic-med-box.ic-over { border-color:#c62828; }
-.id-card .ic-name-col { flex:1 1 auto; min-width:0; }
-.id-card .ic-taj-col { flex:0 0 31mm; }
 .id-card .ic-name-input { --k:.75; padding:0 6px; font-weight:700; }
 .id-card .ic-val-name { display:flex; align-items:center; padding:0 3px; font-size:9pt; font-weight:700; white-space:nowrap; }
-.id-card .ic-bring { display:flex; gap:2.5mm; align-items:flex-start; }
-.id-card .ic-bring-l { flex:1 1 auto; min-width:0; }
+.id-card .ic-taj-row .ic-taj-box, .id-card .ic-name-col .ic-taj-box { height:18px; }
+.id-card { --lf:7.1pt; --hf:6.7pt; --cf:6.9pt; gap:3px !important; line-height:1.15 !important; }
+.id-card .ic-main { display:grid; grid-template-columns:1fr 41mm; column-gap:2.2mm; align-items:start; }
+.id-card .ic-left, .id-card .ic-right { min-width:0; }
+.id-card .ic-right { display:flex; flex-direction:column; gap:.8mm; }
+.id-card .ic-taj-row { display:flex; align-items:flex-end; gap:1.6mm; }
+.id-card .ic-taj-col { flex:0 0 31mm; }
+.id-card .ic-bring-l { margin-top:1.2mm; }
+.id-card .ic-bring-l .ic-label { margin-top:0; }
 .id-card .ic-bring-l ul { display:block; margin:1px 0 0; }
-.id-card .ic-bring-l li { line-height:1.08; white-space:nowrap; font-size:6.1pt; }
-.id-card .ic-hours { flex:0 0 42mm; border:1px solid #26394b; border-radius:2.2mm; padding:1mm 1.6mm; font-size:5.6pt; line-height:1.2; white-space:nowrap; background:#f7f9fb; margin-top:1mm; }
-.id-card .ic-hours b { display:block; font-size:6.3pt; color:var(--navy); margin-bottom:.3mm; }
-.id-card { gap:3px !important; line-height:1.15 !important; }
-.id-card .ic-taj-box, .id-card .ic-med-row + .ic-med-box { }
-.id-card .ic-taj-row .ic-taj-box { height:18px; }
-.id-card .ic-med-row { display:flex; justify-content:space-between; align-items:flex-end; gap:2mm; }
-.id-card .ic-bc { display:none; height:4.2mm; margin-bottom:-.6mm; flex:none; }
+.id-card .ic-bring-l li { line-height:1.06; white-space:nowrap; font-size:var(--lf); font-weight:600; }
+.id-card .ic-bc { display:none; width:31mm; height:4.2mm; flex:none; }
 .id-card .ic-bc.on { display:block; }
+.id-card .ic-hours { border:1px solid #26394b; border-radius:2.2mm; padding:.9mm 1.5mm; font-size:var(--hf); font-weight:600; line-height:1.15; background:#f7f9fb; }
+.id-card .ic-hours b { display:block; font-size:var(--hf); color:var(--navy); font-weight:800; margin-bottom:.2mm; }
+.id-card { padding:5px 10px 6px !important; gap:2px !important; }
+.id-card .ic-main { grid-template-columns:1fr 33mm; }
+.id-card .ic-name-row { display:flex; align-items:flex-end; justify-content:space-between; gap:1.5mm; }
+.id-card .ic-name-col { flex:0 0 37.3mm; min-width:0; }
+.id-card .ic-name-row .ic-logo { height:7.4mm; width:auto; flex:none; margin-bottom:.3mm; }
+.id-card .ic-taj-col { flex:0 0 31mm; }
+.id-card .ic-hours { width:33mm; box-sizing:border-box; }
+.id-card .ic-contact { font-size:var(--cf); font-weight:700; color:#26394b; }
 
   @media screen and (min-width:700px) { .id-card-preview { zoom:1.6; } }
   @media print {
@@ -635,14 +644,28 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
     <div class="id-card-preview">
       <div class="id-card">
         <div class="ic-head"><span>Saját egészségügyi kártyám</span><span>Gondviselés Gyógyszertár</span></div>
-        <div class="ic-taj-row">
-          <div class="ic-name-col">
+        <div class="ic-main">
+<div class="ic-left">
+<div class="ic-name-row">
+<div class="ic-name-col">
 <span class="ic-label">Név:</span>
 <div class="ic-taj-box">
 <input type="text" class="ic-field ic-name-input" id="ic-name" maxlength="40" placeholder="Név" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Név">
 <div class="ic-val ic-val-name" id="ic-name-val"></div>
 </div>
 </div>
+<img class="print-logo-target ic-logo" alt="" width="40" height="40">
+</div>
+<div class="ic-bring-l"><div class="ic-label">Mit hozzak magammal:</div>
+<ul>
+          <li>TAJ-kártya</li>
+          <li>Személyazonosító igazolvány</li>
+          <li>Papíralapú recept (ha van)</li>
+          <li>Rendszeres gyógyszereim listája</li>
+        </ul></div>
+</div>
+<div class="ic-right">
+<div class="ic-taj-row">
 <div class="ic-taj-col">
             <span class="ic-label">TAJ szám:</span>
             <div class="ic-taj-box">
@@ -650,18 +673,13 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
               <div class="ic-val ic-val-taj" id="ic-taj-val"></div>
             </div>
           </div>
-          <img class="print-logo-target ic-logo" alt="" width="40" height="40">
-        </div>
-        <div class="ic-bring"><div class="ic-bring-l"><div class="ic-label">Mit hozzak magammal:</div>
-<ul>
-          <li>TAJ-kártya</li>
-          <li>Személyazonosító igazolvány</li>
-          <li>Papíralapú recept (ha van)</li>
-          <li>Rendszeres gyógyszereim listája</li>
-        </ul></div>
-<div class="ic-hours" id="ic-hours"><b>Nyitvatartás:</b><span id="ic-hours-txt">Hétfő-Péntek: 8:00-13:00, 13:30-16:30</span></div></div>
-        <div class="ic-med-row"><div class="ic-label">Rendszeresen szedett gyógyszereim:</div><svg class="ic-bc" id="ic-bc" role="img" aria-label="A TAJ számból generált vonalkód" preserveAspectRatio="none"></svg></div>
-        <div class="ic-med-box">
+</div>
+<svg class="ic-bc" id="ic-bc" role="img" aria-label="A TAJ számból generált vonalkód" preserveAspectRatio="none"></svg>
+<div class="ic-hours" id="ic-hours"><b>Nyitvatartás:</b><span id="ic-hours-txt">Hétfő-Péntek: 8:00-13:00, 13:30-16:30</span></div>
+</div>
+</div>
+<div class="ic-label">Rendszeresen szedett gyógyszereim:</div>
+<div class="ic-med-box">
           <textarea class="ic-field ic-med-input" id="ic-med" maxlength="300" placeholder="Gyógyszer neve, adagolása…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Rendszeresen szedett gyógyszereim"></textarea>
           <div class="ic-val ic-val-med" id="ic-med-val"></div>
         </div>
@@ -709,7 +727,7 @@ function drawBc(d) {   // Code 128 (B) vonalkód a 9 számjegyből – a böngé
   var x = 6, rects = '', j, p, w;
   codes.forEach(function (cv) { p = C128[cv]; for (j = 0; j < p.length; j++) { w = +p.charAt(j); if (j % 2 === 0) rects += '<rect x="' + x + '" y="0" width="' + w + '" height="10" fill="#000"/>'; x += w; } });
   x += 6;
-  bc.setAttribute('viewBox', '0 0 ' + x + ' 10'); bc.style.width = (x * 0.2).toFixed(1) + 'mm';
+  bc.setAttribute('viewBox', '0 0 ' + x + ' 10'); 
   bc.innerHTML = rects; bc.classList.add('on');
 }
 function sync() {
@@ -730,7 +748,12 @@ window.addEventListener('beforeprint', sync);
 window.addEventListener('pagehide', function () { taj.value = ''; nm.value = ''; med.value = ''; sync(); });   // visszalépéskor (gyorsítótár) sem marad adat
 // Nyitvatartás a kártyán: a weboldal központi adataiból (admin felületen szerkeszthető)
 var hx = document.getElementById('ic-hours-txt');
-if (hx && window.GY && GY.hoursCompact) { var ln = GY.hoursCompact(); if (ln.length) { hx.textContent = ''; ln.forEach(function (s, k) { if (k) hx.appendChild(document.createElement('br')); hx.appendChild(document.createTextNode(s)); }); } }
+if (hx && window.GY && GY.hoursCompact) { var ln = GY.hoursCompact(); if (ln.length) { hx.textContent = ''; ln.forEach(function (s, k) {
+  if (k) hx.appendChild(document.createElement('br'));
+  var q = s.indexOf(': '), day = s.slice(0, q + 1), rr = s.slice(q + 2).split(', ');
+  var a = document.createElement('span'); a.style.whiteSpace = 'nowrap'; a.textContent = day + ' '; hx.appendChild(a);
+  rr.forEach(function (r, i) { var e = document.createElement('span'); e.style.whiteSpace = 'nowrap'; e.textContent = r + (i < rr.length - 1 ? ', ' : ''); hx.appendChild(e); if (i < rr.length - 1) hx.appendChild(document.createTextNode(' ')); });
+}); } }
 sync();
 })();
 
@@ -852,7 +875,7 @@ function printCardOnly(cardId) {
         <a href="index.html#jatekok" class="pwa-pill-item" data-key="jatekok">Játékok</a>
         <a href="web-gyogyszeresz.html" class="pwa-pill-item" data-key="webgyogyszeresz">Web gyógyszerész</a>
         <a href="index.html#nyitvatartas" class="pwa-pill-item" data-key="nyitvatartas">Nyitvatartás</a>
-        <a href="index.html" class="pwa-pill-item" data-key="hireink">Hírek</a>
+        <a href="index.html#hirek" class="pwa-pill-item" data-key="hireink">Hírek</a>
         <a href="index.html#kapcsolat" class="pwa-pill-item" data-key="kapcsolat">Kapcsolat</a>
     </div>
 

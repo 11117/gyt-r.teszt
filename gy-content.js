@@ -71,16 +71,21 @@
     return hours[t.day].some(function (s) { return t.mins >= s[0] && t.mins < s[1]; });
   }
   /* A legközelebbi nyitás: {today:true, time:'13:30'} vagy {today:false, name:'Hétfő', time:'08:00'} vagy null */
+  var MON = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+  function dateAfter(n) { var d = new Date(); d.setDate(d.getDate() + n); return MON[d.getMonth()] + ' ' + d.getDate() + '.'; }
   function nextOpen(t) {
     t = t || now();
     var later = hours[t.day].filter(function (s) { return s[0] > t.mins; })[0];
-    if (later) return { today: true, time: later[2] };
-    for (var i = 1; i <= 7; i++) {
-      var d = (t.day + i) % 7;
-      if (hours[d].length) return { today: false, name: DAYS[d], time: hours[d][0][2] };
-    }
+    if (later) return { today: true, time: later[2], date: dateAfter(0) };
+    for (var i = 1; i <= 7; i++) { var d = (t.day + i) % 7; if (hours[d].length) return { today: false, name: DAYS[d], time: hours[d][0][2], date: dateAfter(i) }; }
     return null;
   }
+  function nextText(n) { return !n ? '' : (n.today ? 'ma, ' : n.name + ', ') + n.date + ' ' + n.time; }
+  function closingSoon(t) {          // zárás előtt legfeljebb 30 perccel: {end:'16:30', slot:[…]}
+    t = t || now(); var s = hours[t.day].filter(function (x) { return t.mins >= x[0] && t.mins < x[1] && x[1] - t.mins <= 30; })[0];
+    return s ? { end: s[3], slot: s } : null;
+  }
+  function hoursHtml(d, slot) { return hours[d].map(function (s) { return s[2] + ' - ' + (s === slot ? '<b style="color:#e68a00">' + s[3] + '</b>' : s[3]); }).join(' | '); }
   function hoursText(d) {
     return hours[d].length ? hours[d].map(function (s) { return s[2] + ' - ' + s[3]; }).join(' | ') : 'ZÁRVA';
   }
@@ -192,36 +197,41 @@
     }
   }
 
-  function updateStatus() {              // a főoldali „JELENLEG NYITVA / ZÁRVA” kártya
+  function updateStatus() {              // a főoldali „JELENLEG NYITVA / HAMAROSAN ZÁRUNK / ZÁRVA” kártya
     var dot = D.getElementById('status-dot'), text = D.getElementById('status-text'), next = D.getElementById('next-open-text');
     if (!dot || !text || !next) return;
-    var t = now();
+    var t = now(), soon = closingSoon(t);
     D.querySelectorAll('.day-row').forEach(function (r) { r.classList.remove('today'); });
-    var row = D.querySelector('.day-row[data-day="' + t.day + '"]'); if (row) row.classList.add('today');
-    if (isOpen(t)) {
+    var row = D.querySelector('.day-row[data-day="' + t.day + '"]');
+    if (row) { row.classList.add('today'); var sp = row.querySelectorAll('span')[1]; if (sp) sp.innerHTML = soon ? hoursHtml(t.day, soon.slot) : esc(hoursText(t.day)); row.style.background = soon ? '#fff3e0' : ''; }
+    if (soon) {
+      var n0 = nextOpen({ day: t.day, mins: soon.slot[1] });
+      dot.className = 'dot dot-soon'; text.innerText = 'HAMAROSAN ZÁRUNK'; text.style.color = '#e68a00';
+      next.innerHTML = 'Zárás: <b style="color:#e68a00">' + esc(soon.end) + '</b>' + (n0 ? ' · Következő nyitás: ' + esc(nextText(n0)) : '');
+    } else if (isOpen(t)) {
       dot.className = 'dot dot-open'; text.innerText = 'JELENLEG NYITVA'; text.style.color = '#2e7d32'; next.innerText = 'Várjuk szeretettel!';
     } else {
       dot.className = 'dot dot-closed'; text.innerText = 'JELENLEG ZÁRVA'; text.style.color = '#c62828';
-      var n = nextOpen(t);
-      next.innerText = !n ? '' : (n.today ? 'Nyitás ma: ' + n.time : 'Legközelebbi nyitás: ' + n.name + ' ' + n.time);
+      var n = nextOpen(t); next.innerText = n ? 'Legközelebbi nyitás: ' + nextText(n) : '';
     }
   }
 
   function updatePhone() {               // a lebegő telefonpanel (minden oldalon)
     var st = D.getElementById('qp-status'), sub = D.getElementById('qp-sub'), call = D.getElementById('qp-call');
     if (!st || !sub || !call) return;
-    if (isOpen()) {
-      st.className = 'qp-status'; st.innerHTML = 'Jelenleg <span class="qp-open">NYITVA!</span>';
-      sub.className = 'qp-sub'; sub.textContent = '';
-      call.classList.remove('is-disabled'); call.setAttribute('href', 'tel:' + contact.phoneHref);
-      call.removeAttribute('aria-disabled'); call.removeAttribute('tabindex');
+    var soon = closingSoon();
+    if (soon || isOpen()) {
+      call.classList.remove('is-disabled'); call.setAttribute('href', 'tel:' + contact.phoneHref); call.removeAttribute('aria-disabled'); call.removeAttribute('tabindex');
+      if (soon) {
+        var n0 = nextOpen({ day: now().day, mins: soon.slot[1] });
+        st.className = 'qp-status'; st.innerHTML = 'Hamarosan <span class="qp-soon">ZÁRUNK!</span>';
+        sub.className = 'qp-sub is-shown is-soon'; sub.innerHTML = 'Zárás: <b>' + esc(soon.end) + '</b>' + (n0 ? ' · Következő nyitás: ' + esc(nextText(n0)) : '');
+      } else { st.className = 'qp-status'; st.innerHTML = 'Jelenleg <span class="qp-open">NYITVA!</span>'; sub.className = 'qp-sub'; sub.textContent = ''; }
     } else {
-      var n = nextOpen(), txt = !n ? '' : (n.today ? 'ma ' + n.time : n.name + ' ' + n.time);
+      var n = nextOpen(), txt = nextText(n);
       st.className = 'qp-status is-closed'; st.innerHTML = 'Jelenleg <span class="qp-closed">ZÁRVA!</span>';
-      sub.className = 'qp-sub is-shown';
-      sub.textContent = 'Kérjük nyitvatartási időben telefonáljon' + (txt ? ', legközelebbi nyitás: ' + txt : '.');
-      call.classList.add('is-disabled'); call.removeAttribute('href');
-      call.setAttribute('aria-disabled', 'true'); call.setAttribute('tabindex', '-1');
+      sub.className = 'qp-sub is-shown'; sub.textContent = 'Kérjük nyitvatartási időben telefonáljon' + (txt ? ', legközelebbi nyitás: ' + txt : '.');
+      call.classList.add('is-disabled'); call.removeAttribute('href'); call.setAttribute('aria-disabled', 'true'); call.setAttribute('tabindex', '-1');
     }
   }
 
@@ -371,6 +381,7 @@
     try { return localStorage.getItem('gy_hir_lattam') !== newsKey(h); } catch (e) { return true; }
   }
   function newsSeen() { var h = newestNews(); if (h) try { localStorage.setItem('gy_hir_lattam', newsKey(h)); } catch (e) {} }
+  var SOONCSS = '.dot.dot-soon{background:#ffb74d!important;box-shadow:0 0 0 4px rgba(255,183,77,.35)!important}.qp-soon{color:#f08c00;font-weight:800}.qp-sub.is-soon{color:#b86e00}.qp-sub.is-soon b{color:#e68a00;font-size:1.08em}';
   var PULSE = '#emergency-icon,#menu-emergency-icon{animation:gyBang 1.3s ease-in-out infinite!important}@keyframes gyBang{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}';
 
   /* ---------- egyedi PWA / böngésző ikon (ha fel van töltve) ---------- */
@@ -393,7 +404,7 @@
   function init() {
     try { applyTexts(); } catch (e) {}
     try { applyIcons(); } catch (e) {}
-    try { var st = D.createElement('style'); st.textContent = PULSE; D.head.appendChild(st); } catch (e) {}
+    try { var st = D.createElement('style'); st.textContent = PULSE + SOONCSS; D.head.appendChild(st); } catch (e) {}
     try { renderLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
     try { renderNews(); } catch (e) {}
