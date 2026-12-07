@@ -1,6 +1,6 @@
 window.GY_CONTENT = {
  "schema": 1,
- "cookieVersion": 5,
+ "cookieVersion": 6,
  "contact": {
   "phone": "+36 76 591 020",
   "email": "gyogyszertar76@gmail.com",
@@ -1156,11 +1156,11 @@ window.GY_CONTENT = {
   }
  ],
  "stats": {
-  "mode": "both",
+  "mode": "firestore",
   "firebase": {
    "projectId": "gondviseles-web-admin",
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1796627553981
+ "rev": 1796630892070
 };
