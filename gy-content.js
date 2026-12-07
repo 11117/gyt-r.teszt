@@ -393,11 +393,26 @@
     if (i) { i.setAttribute('href', 'ikon/icon-192.png' + q); i.setAttribute('type', 'image/png'); }
   }
 
+  /* ---------- vélemény-kártyára kattintva megnyílik az összes vélemény (ugyanaz a link, mint a gombnál) ---------- */
+  function wireReviews() {
+    var sl = D.getElementById('testimonial-slider'), b = D.querySelector('[data-gy="vel.osszes"]'), a = b && b.closest ? b.closest('a') : null;
+    if (!sl || !a || !a.getAttribute('href')) return;
+    var x0 = null;
+    sl.style.cursor = 'pointer'; sl.setAttribute('title', 'Összes vélemény megtekintése'); sl.setAttribute('role', 'link'); sl.setAttribute('tabindex', '0');
+    sl.addEventListener('keydown', function (e) { if (e.key === 'Enter') W.open(a.href, a.target === '_blank' ? '_blank' : '_self', 'noopener'); });
+    sl.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    sl.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a,button')) return;
+      if (x0 !== null && Math.abs(e.clientX - x0) > 12) return;     // húzás/lapozás nem számít kattintásnak
+      W.open(a.href, a.target === '_blank' ? '_blank' : '_self', 'noopener');
+    });
+  }
+
   /* ---------- nyilvános felület ---------- */
   W.GY = {
     contact: contact, hours: hours, days: DAYS, cookieVersion: W.GY_COOKIE_VER, content: C,
     isOpen: isOpen, nextOpen: nextOpen, hoursCompact: hoursCompact, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
-    recipes: recipes, colorings: colorings, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
+    recipes: recipes, colorings: colorings, renderNews: renderNews, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
     footerContact: function () { return [contact.addressShort, 'Tel.: ' + contact.phone + ' · ' + contact.email, 'gyogyszertarorgovany.hu']; }
   };
 
@@ -405,6 +420,8 @@
     try { applyTexts(); } catch (e) {}
     try { applyIcons(); } catch (e) {}
     try { var st = D.createElement('style'); st.textContent = PULSE + SOONCSS; D.head.appendChild(st); } catch (e) {}
+    try { wireReviews(); } catch (e) {}
+    try { if (location.hash === '#hirek') setTimeout(function () { var nb = D.getElementById('news-menu-btn'); if (location.hash === '#hirek' && nb) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} nb.click(); } }, 400); } catch (e) {}
     try { renderLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
     try { renderNews(); } catch (e) {}
