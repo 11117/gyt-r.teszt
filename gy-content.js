@@ -65,24 +65,45 @@
   }
   var hours = parseHours(C.hours);
 
+  var MON = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+
+  /* ---------- rendkívüli nyitvatartás (felülírja az állandót a megadott napon / napokon) ---------- */
+  function fixT(t) { return String(t).trim().replace(/^(\d):/, '0$1:'); }
+  var EXC = (Array.isArray(C.rendkivuli) ? C.rendkivuli : []).map(function (x) {
+    if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(x.from || '')) return null;
+    var to = (/^\d{4}-\d{2}-\d{2}$/.test(x.to || '') && x.to >= x.from) ? x.to : x.from;
+    var mode = (x.mode === 'zarva' || x.mode === 'egesz' || x.mode === 'ido') ? x.mode : null; if (!mode) return null;
+    var slots = [];
+    if (mode === 'egesz') slots = [[0, 1440, '00:00', '24:00']];
+    if (mode === 'ido') (Array.isArray(x.slots) ? x.slots : []).forEach(function (sl) { var p = String(sl).split('-'), a = toMin(p[0]), b = toMin(p[1]); if (a !== null && b !== null && b > a) slots.push([a, b, fixT(p[0]), fixT(p[1])]); });
+    if (mode === 'ido' && !slots.length) return null;
+    slots.sort(function (p, q) { return p[0] - q[0]; });
+    return { from: x.from, to: to, mode: mode, slots: slots, note: str(x.note, '', 200) };
+  }).filter(Boolean);
+  function ymdOff(n) { var d = new Date(); d.setDate(d.getDate() + n); var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+  function excFor(n) { var s = ymdOff(n); for (var i = 0; i < EXC.length; i++) if (EXC[i].from <= s && s <= EXC[i].to) return EXC[i]; return null; }
+  function effSlots(n) { var e = excFor(n); return e ? e.slots : hours[(now().day + n) % 7]; }
+  function excText(e) { return e.mode === 'zarva' ? 'egész nap zárva' : (e.mode === 'egesz' ? 'egész nap nyitva' : e.slots.map(function (s) { return s[2] + ' - ' + s[3]; }).join(' | ')); }
+  function fmtDay(s) { return MON[+s.slice(5, 7) - 1] + ' ' + (+s.slice(8, 10)) + '.'; }
+  function fmtRange(e) { return e.to === e.from ? fmtDay(e.from) : fmtDay(e.from) + ' – ' + fmtDay(e.to); }
+
   function now() { var n = new Date(); return { day: n.getDay(), mins: n.getHours() * 60 + n.getMinutes() }; }
   function isOpen(t) {
     t = t || now();
-    return hours[t.day].some(function (s) { return t.mins >= s[0] && t.mins < s[1]; });
+    return effSlots(0).some(function (s) { return t.mins >= s[0] && t.mins < s[1]; });
   }
   /* A legközelebbi nyitás: {today:true, time:'13:30'} vagy {today:false, name:'Hétfő', time:'08:00'} vagy null */
-  var MON = ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
   function dateAfter(n) { var d = new Date(); d.setDate(d.getDate() + n); return MON[d.getMonth()] + ' ' + d.getDate() + '.'; }
   function nextOpen(t) {
     t = t || now();
-    var later = hours[t.day].filter(function (s) { return s[0] > t.mins; })[0];
-    if (later) return { today: true, time: later[2], date: dateAfter(0) };
-    for (var i = 1; i <= 7; i++) { var d = (t.day + i) % 7; if (hours[d].length) return { today: false, name: DAYS[d], time: hours[d][0][2], date: dateAfter(i) }; }
+    var later = effSlots(0).filter(function (s) { return s[0] > t.mins; })[0];
+    if (later) return { today: true, time: later[2], date: dateAfter(0), exc: !!excFor(0) };
+    for (var i = 1; i <= 21; i++) { var sl = effSlots(i); if (sl.length) return { today: false, name: DAYS[(t.day + i) % 7], time: sl[0][2], date: dateAfter(i), exc: !!excFor(i) }; }
     return null;
   }
-  function nextText(n) { return !n ? '' : (n.today ? 'ma, ' : n.name + ', ') + n.date + ' ' + n.time; }
+  function nextText(n) { return !n ? '' : (n.today ? 'ma, ' : n.name + ', ') + n.date + ' ' + n.time + (n.exc ? ' (rendkívüli nyitvatartás)' : ''); }
   function closingSoon(t) {          // zárás előtt legfeljebb 30 perccel: {end:'16:30', slot:[…]}
-    t = t || now(); var s = hours[t.day].filter(function (x) { return t.mins >= x[0] && t.mins < x[1] && x[1] - t.mins <= 30; })[0];
+    t = t || now(); var s = effSlots(0).filter(function (x) { return t.mins >= x[0] && t.mins < x[1] && x[1] < 1440 && x[1] - t.mins <= 30; })[0];
     return s ? { end: s[3], slot: s } : null;
   }
   function hoursHtml(d, slot) { return hours[d].map(function (s) { return s[2] + ' - ' + (s === slot ? '<b style="color:#e68a00">' + s[3] + '</b>' : s[3]); }).join(' | '); }
@@ -181,30 +202,43 @@
     });
   }
 
+  function refreshRows() {
+    var t = now(), soon = closingSoon(t);
+    D.querySelectorAll('.day-row').forEach(function (row) {
+      var d = +row.getAttribute('data-day'); if (!(d >= 0 && d <= 6)) return;
+      var n = (d - t.day + 7) % 7, e = excFor(n), sp = row.querySelectorAll('span')[1]; if (!sp) return;
+      row.classList.toggle('today', n === 0);
+      if (e) { sp.innerHTML = '<b>' + esc(excText(e)) + '</b> <small>(rendkívüli, ' + esc(dateAfter(n)) + ')</small>'; row.style.background = '#f6e9fa'; row.style.color = '#7b1fa2'; row.style.borderRadius = '8px'; }
+      else if (n === 0 && soon) { sp.innerHTML = hoursHtml(d, soon.slot); row.style.background = '#fff3e0'; row.style.color = ''; }
+      else { sp.textContent = hoursText(d); row.style.background = ''; row.style.color = hours[d].length ? '' : '#d32f2f'; }
+    });
+    var tbl = D.getElementById('nyitvatartas-tabla'); if (!tbl) return;
+    var host = D.getElementById('gy-rk'), seen = [], html = '';
+    for (var n2 = 0; n2 <= 30; n2++) { var e2 = excFor(n2); if (e2 && seen.indexOf(e2) < 0) { seen.push(e2); html += '<div style="margin-top:4px"><b>' + esc(fmtRange(e2)) + '</b>: ' + esc(excText(e2)) + (e2.note ? ' – ' + esc(e2.note) : '') + '</div>'; } }
+    if (!host) { host = D.createElement('div'); host.id = 'gy-rk'; tbl.parentNode.insertBefore(host, tbl.nextSibling); }
+    host.className = 'rk-box'; host.style.display = html ? '' : 'none';
+    host.innerHTML = html ? '<b>Rendkívüli nyitvatartás</b>' + html : '';
+  }
   function renderHoursTable() {
     var tbl = D.getElementById('nyitvatartas-tabla');
     if (!tbl) return;
-    tbl.querySelectorAll('.day-row').forEach(function (row) {
-      var d = +row.getAttribute('data-day');
-      if (!(d >= 0 && d <= 6)) return;
-      var sp = row.querySelectorAll('span');
-      if (sp[1]) sp[1].textContent = hoursText(d);
-      row.style.color = hours[d].length ? '' : '#d32f2f';
-    });
+    refreshRows();
     var meta = D.querySelector('meta[name="description"]');
     if (meta && /Nyitvatartás: [^.]*\./.test(meta.content) && summary()) {
       meta.content = meta.content.replace(/Nyitvatartás: [^.]*\.(?=\s*$|")/, 'Nyitvatartás: ' + summary() + '.');
     }
   }
 
-  function updateStatus() {              // a főoldali „JELENLEG NYITVA / HAMAROSAN ZÁRUNK / ZÁRVA” kártya
+  function updateStatus() {              // főoldali kártya: JELENLEG NYITVA / HAMAROSAN ZÁRUNK / ZÁRVA / RENDKÍVÜLI NYITVATARTÁS
     var dot = D.getElementById('status-dot'), text = D.getElementById('status-text'), next = D.getElementById('next-open-text');
     if (!dot || !text || !next) return;
-    var t = now(), soon = closingSoon(t);
-    D.querySelectorAll('.day-row').forEach(function (r) { r.classList.remove('today'); });
-    var row = D.querySelector('.day-row[data-day="' + t.day + '"]');
-    if (row) { row.classList.add('today'); var sp = row.querySelectorAll('span')[1]; if (sp) sp.innerHTML = soon ? hoursHtml(t.day, soon.slot) : esc(hoursText(t.day)); row.style.background = soon ? '#fff3e0' : ''; }
-    if (soon) {
+    var t = now(), soon = closingSoon(t), e0 = excFor(0);
+    refreshRows();
+    if (e0) {
+      var op = isOpen(t), n1 = nextOpen(t);
+      dot.className = 'dot dot-exc'; text.innerText = 'RENDKÍVÜLI NYITVATARTÁS'; text.style.color = '#9c27b0';
+      next.innerHTML = 'Ma: <b style="color:#9c27b0">' + esc(excText(e0)) + '</b>' + (e0.note ? ' · ' + esc(e0.note) : '') + ' · ' + (op ? (soon ? 'Hamarosan zárunk (zárás: <b>' + esc(soon.end) + '</b>)' : 'Jelenleg nyitva') : 'Jelenleg zárva' + (n1 ? ' · Következő nyitás: ' + esc(nextText(n1)) : ''));
+    } else if (soon) {
       var n0 = nextOpen({ day: t.day, mins: soon.slot[1] });
       dot.className = 'dot dot-soon'; text.innerText = 'HAMAROSAN ZÁRUNK'; text.style.color = '#e68a00';
       next.innerHTML = 'Zárás: <b style="color:#e68a00">' + esc(soon.end) + '</b>' + (n0 ? ' · Következő nyitás: ' + esc(nextText(n0)) : '');
@@ -219,9 +253,18 @@
   function updatePhone() {               // a lebegő telefonpanel (minden oldalon)
     var st = D.getElementById('qp-status'), sub = D.getElementById('qp-sub'), call = D.getElementById('qp-call');
     if (!st || !sub || !call) return;
-    var soon = closingSoon();
-    if (soon || isOpen()) {
-      call.classList.remove('is-disabled'); call.setAttribute('href', 'tel:' + contact.phoneHref); call.removeAttribute('aria-disabled'); call.removeAttribute('tabindex');
+    var soon = closingSoon(), e0 = excFor(0), op = isOpen();
+    function enable(on) {
+      if (on) { call.classList.remove('is-disabled'); call.setAttribute('href', 'tel:' + contact.phoneHref); call.removeAttribute('aria-disabled'); call.removeAttribute('tabindex'); }
+      else { call.classList.add('is-disabled'); call.removeAttribute('href'); call.setAttribute('aria-disabled', 'true'); call.setAttribute('tabindex', '-1'); }
+    }
+    if (e0) {
+      var n1 = nextOpen();
+      enable(op); st.className = 'qp-status'; st.innerHTML = 'Rendkívüli <span class="qp-exc">nyitvatartás</span>';
+      sub.className = 'qp-sub is-shown is-exc';
+      sub.innerHTML = 'Ma: <b>' + esc(excText(e0)) + '</b>' + (e0.note ? ' · ' + esc(e0.note) : '') + ' · ' + (op ? (soon ? 'Hamarosan zárunk (zárás: <b>' + esc(soon.end) + '</b>)' : 'Jelenleg nyitva') : 'Jelenleg zárva' + (n1 ? ' · Következő nyitás: ' + esc(nextText(n1)) : ''));
+    } else if (soon || op) {
+      enable(true);
       if (soon) {
         var n0 = nextOpen({ day: now().day, mins: soon.slot[1] });
         st.className = 'qp-status'; st.innerHTML = 'Hamarosan <span class="qp-soon">ZÁRUNK!</span>';
@@ -229,9 +272,8 @@
       } else { st.className = 'qp-status'; st.innerHTML = 'Jelenleg <span class="qp-open">NYITVA!</span>'; sub.className = 'qp-sub'; sub.textContent = ''; }
     } else {
       var n = nextOpen(), txt = nextText(n);
-      st.className = 'qp-status is-closed'; st.innerHTML = 'Jelenleg <span class="qp-closed">ZÁRVA!</span>';
+      enable(false); st.className = 'qp-status is-closed'; st.innerHTML = 'Jelenleg <span class="qp-closed">ZÁRVA!</span>';
       sub.className = 'qp-sub is-shown'; sub.textContent = 'Kérjük nyitvatartási időben telefonáljon' + (txt ? ', legközelebbi nyitás: ' + txt : '.');
-      call.classList.add('is-disabled'); call.removeAttribute('href'); call.setAttribute('aria-disabled', 'true'); call.setAttribute('tabindex', '-1');
     }
   }
 
@@ -381,7 +423,7 @@
     try { return localStorage.getItem('gy_hir_lattam') !== newsKey(h); } catch (e) { return true; }
   }
   function newsSeen() { var h = newestNews(); if (h) try { localStorage.setItem('gy_hir_lattam', newsKey(h)); } catch (e) {} }
-  var SOONCSS = '.dot.dot-soon{background:#ffb74d!important;box-shadow:0 0 0 4px rgba(255,183,77,.35)!important}.qp-soon{color:#f08c00;font-weight:800}.qp-sub.is-soon{color:#b86e00}.qp-sub.is-soon b{color:#e68a00;font-size:1.08em}';
+  var SOONCSS = '.dot.dot-soon{background:#ffb74d!important;box-shadow:0 0 0 4px rgba(255,183,77,.35)!important}.qp-soon{color:#f08c00;font-weight:800}.qp-sub.is-soon{color:#b86e00}.qp-sub.is-soon b{color:#e68a00;font-size:1.08em}.dot.dot-exc{background:#ab47bc!important;box-shadow:0 0 0 4px rgba(171,71,188,.3)!important}.qp-exc{color:#9c27b0;font-weight:800}.qp-sub.is-exc{color:#7b1fa2}.qp-sub.is-exc b{color:#9c27b0;font-size:1.05em}.rk-box{margin:12px 0 0;padding:10px 14px;background:#f8eefb;border:1px solid #dcb7e8;border-left:5px solid #ab47bc;border-radius:12px;color:#6a1b82;font-size:.92rem;text-align:left}.rk-box b{color:#8e24aa}';
   var PULSE = '#emergency-icon,#menu-emergency-icon{animation:gyBang 1.3s ease-in-out infinite!important}@keyframes gyBang{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}';
 
   /* ---------- egyedi PWA / böngésző ikon (ha fel van töltve) ---------- */
