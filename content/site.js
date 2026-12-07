@@ -988,11 +988,9 @@ window.GY_CONTENT = {
   {
    "from": "2026-12-07",
    "to": "",
-   "mode": "ido",
-   "slots": [
-    "08:00-14:00"
-   ],
-   "note": "Március 15.-Nemzeti ünnep"
+   "mode": "zarva",
+   "slots": [],
+   "note": ""
   }
  ],
  "szinezok": [
@@ -1173,5 +1171,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1796638604143
+ "rev": 1796638707875
 };
