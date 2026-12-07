@@ -984,6 +984,15 @@ window.GY_CONTENT = {
    "fbHide": false
   }
  ],
+ "rendkivuli": [
+  {
+   "from": "2026-12-07",
+   "to": "",
+   "mode": "zarva",
+   "slots": [],
+   "note": "Március 15.-Nemzeti ünnep"
+  }
+ ],
  "szinezok": [
   {
    "id": "1",
@@ -1162,5 +1171,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1796630892070
+ "rev": 1796634963911
 };
