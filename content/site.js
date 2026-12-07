@@ -982,6 +982,23 @@ window.GY_CONTENT = {
    "fbUrl": "",
    "fbLabel": "",
    "fbHide": false
+  },
+  {
+   "title": "100 éves jubileumi ünnepnap, meglepetések!",
+   "date": "2026-12-07",
+   "text": "Idén lett 100 éves gyógyszertárunk! Jubileumi ünnepnapunkon várunk mindenkit szeretettel! Részletek hamarosan...",
+   "images": [
+    "kepek/hirek/fvnd6eio1t-cwpz9ijq1t.jpg"
+   ],
+   "refs": [
+    "kepek/hirek/fvnd6eio1t-cwpz9ijq1t.jpg"
+   ],
+   "sizes": [
+    100
+   ],
+   "fbUrl": "https://www.facebook.com/share/p/14wYDYibQmS/",
+   "fbLabel": "",
+   "fbHide": false
   }
  ],
  "rendkivuli": [],
@@ -1163,5 +1180,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1796638877145
+ "rev": 1796642639787
 };
