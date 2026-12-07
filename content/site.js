@@ -994,7 +994,7 @@ window.GY_CONTENT = {
     "kepek/hirek/fvnd6eio1t-cwpz9ijq1t.jpg"
    ],
    "sizes": [
-    100
+    50
    ],
    "fbUrl": "https://www.facebook.com/share/p/14wYDYibQmS/",
    "fbLabel": "",
@@ -1180,5 +1180,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1796642639787
+ "rev": 1796642722372
 };
