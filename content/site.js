@@ -1273,9 +1273,18 @@ window.GY_CONTENT = {
    "desc": "Tárcában tartható kis kártya a TAJ szám és a rendszeresen szedett gyógyszerek rögzítésére, valamint a gyógyszertári ügyintézéshez szükséges teendők emlékeztetőjével."
   }
  ],
- "hirdetesek": [],
+ "hirdetesek": [
+  {
+   "src": "hirdetesek/AD1.jpg",
+   "href": "https://11117.github.io/gyt-r.teszt/receptek.html",
+   "alt": "Recept gyűjtemény",
+   "from": "",
+   "to": "",
+   "newTab": false
+  }
+ ],
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796773832222
+ "rev": 1796774079795
 };
