@@ -982,6 +982,23 @@ window.GY_CONTENT = {
    "fbUrl": "",
    "fbLabel": "",
    "fbHide": false
+  },
+  {
+   "title": "100 éves jubileumi ünnepnap, meglepetések!",
+   "date": "2026-12-07",
+   "text": "Idén lett 100 éves gyógyszertárunk! Jubileumi ünnepnapunkon várunk mindenkit szeretettel! Részletek hamarosan...",
+   "images": [
+    "kepek/hirek/hdxh0fokkc-qz7eywq1wl.jpg"
+   ],
+   "refs": [
+    "kepek/hirek/hdxh0fokkc-qz7eywq1wl.jpg"
+   ],
+   "sizes": [
+    50
+   ],
+   "fbUrl": "https://www.facebook.com/share/p/1AQnkfFr83/",
+   "fbLabel": "",
+   "fbHide": false
   }
  ],
  "rendkivuli": [],
@@ -1256,18 +1273,9 @@ window.GY_CONTENT = {
    "desc": "Tárcában tartható kis kártya a TAJ szám és a rendszeresen szedett gyógyszerek rögzítésére, valamint a gyógyszertári ügyintézéshez szükséges teendők emlékeztetőjével."
   }
  ],
- "hirdetesek": [
-  {
-   "src": "hirdetesek/AD1.jpg",
-   "href": "https://11117.github.io/gyt-r.teszt/receptek.html",
-   "alt": "Recept gyűjtemény",
-   "from": "",
-   "to": "",
-   "newTab": false
-  }
- ],
+ "hirdetesek": [],
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796773690296
+ "rev": 1796773832222
 };
