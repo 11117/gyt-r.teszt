@@ -1,6 +1,5 @@
 window.GY_CONTENT = {
  "schema": 1,
- "rev": 1,
  "cookieVersion": 1,
  "contact": {
   "phone": "+36 76 591 020",
@@ -966,46 +965,26 @@ window.GY_CONTENT = {
   }
  ],
  "blog": [],
- "stats": {
-  "mode": "apps-script"
- },
  "hirek": [
   {
    "title": "Üdvözöljük oldalunkon!",
    "date": "2026-02-02",
    "text": "Elindult a Gondviselés Gyógyszertár megújult weboldala. Itt mindig megtalálja aktuális híreinket és akcióinkat.",
    "images": [
-    "kepek/hirek/udvozoljuk.jpg"
+    "kepek/hirek/s0dyl3leoz-6k426vo0uk.jpg"
    ],
    "refs": [
-    "kepek/hirek/udvozoljuk.jpg"
+    "kepek/hirek/s0dyl3leoz-6k426vo0uk.jpg"
+   ],
+   "sizes": [
+    100
    ],
    "fbUrl": "",
    "fbLabel": "",
    "fbHide": false
   }
  ],
- "szovegek": {},
- "velemenyek": [
-  {
-   "text": "Udvarias kiszolgálás!",
-   "stars": 5,
-   "source": "Google-értékelés"
-  },
-  {
-   "text": "Mindég udvariasak, segítőkészek!",
-   "stars": 5,
-   "source": "Google-értékelés"
-  },
-  {
-   "text": "Segítőkész szakemberek!",
-   "stars": 5,
-   "source": "Google-értékelés"
-  }
- ],
- "pwa": {
-  "custom": false
- },
+ "rendkivuli": [],
  "szinezok": [
   {
    "id": "1",
@@ -1145,5 +1124,141 @@ window.GY_CONTENT = {
    "full": "szinezok/23.jpg",
    "thumb": "szinezok/23-t.jpg"
   }
- ]
+ ],
+ "szovegek": {},
+ "velemenyek": [
+  {
+   "text": "Udvarias kiszolgálás!",
+   "stars": 5,
+   "source": "Google-értékelés"
+  },
+  {
+   "text": "Mindég udvariasak, segítőkészek!",
+   "stars": 5,
+   "source": "Google-értékelés"
+  },
+  {
+   "text": "Segítőkész szakemberek!",
+   "stars": 5,
+   "source": "Google-értékelés"
+  }
+ ],
+ "pwa": {
+  "def": false,
+  "android": false,
+  "ios": false
+ },
+ "kartyak": {
+  "jatekok": [
+   {
+    "id": "egeszsegugyi-kviz",
+    "title": "Egészségügyi kvíz",
+    "desc": "90 másodperc, véletlenszerű kérdések és azonnali összegzés. Vajon mennyi helyes választ érsz el?",
+    "cta": "Játék indítása",
+    "fixedCta": false
+   },
+   {
+    "id": "gyogynoveny-teszt",
+    "title": "Gyógynövény-párosító",
+    "desc": "Párosítsd össze a gyógynövényeket a hagyományos felhasználásukkal — hat feladvány minden körben.",
+    "cta": "Teszt indítása",
+    "fixedCta": false
+   },
+   {
+    "id": "napi-kihivas",
+    "title": "Napi kihívás",
+    "desc": "Pörgesd meg a tárcsát egy egyszerű, egészséges napi szokásért. Melyik kihívást vállalod ma?",
+    "cta": "",
+    "fixedCta": true
+   },
+   {
+    "id": "gyogyszer-labirintus",
+    "title": "Gyógyszer-labirintus",
+    "desc": "Vezesd a gyógyszerészt a patika alaprajzú labirintusban, gyűjtsd a pirulákat, és kerüld a kórokozókat!",
+    "cta": "Játék indítása",
+    "fixedCta": false
+   },
+   {
+    "id": "szinezok",
+    "title": "Színezők – gyerekeknek",
+    "desc": "Egészséges életmódhoz, gyógynövényekhez és a gyógyszertárhoz kapcsolódó, ingyenesen letölthető színezők a legkisebbeknek.",
+    "cta": "Színezők megnyitása",
+    "fixedCta": false
+   }
+  ],
+  "web": [
+   {
+    "id": "tunetek-kereso",
+    "title": "Gyakori panaszok – tájékoztató",
+    "desc": "Panaszai alapján kereshet gyógyhatású készítmény-kategóriákra. Tájékoztató jellegű, nem helyettesíti az orvosi diagnózist.",
+    "cta": "Kereső megnyitása",
+    "fixedCta": false
+   },
+   {
+    "id": "dokumentumtar",
+    "title": "EESZT, Dokumentumtár és hasznos linkek",
+    "desc": "Az EESZT online felülete, letölthető dokumentumok és hasznos tudnivalók a gyógyszertári ügyintézéshez.",
+    "cta": "Megnyitás",
+    "fixedCta": false
+   },
+   {
+    "id": "blog-tortenelem",
+    "title": "Gyógyszertári Blog & Történelmünk",
+    "desc": "Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.",
+    "cta": "Megnyitás",
+    "fixedCta": false
+   },
+   {
+    "id": "receptek",
+    "title": "Diétás és egészséges RECEPTEK",
+    "desc": "Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!",
+    "cta": "Megnyitás",
+    "fixedCta": false
+   }
+  ]
+ },
+ "dokumentumtar": [
+  {
+   "id": "card-naplo",
+   "kind": "builtin",
+   "title": "Gyógyszerelési napló",
+   "desc": "Nyomtatható napló, amelyben nyomon követheti a rendszeresen szedett készítményeit, azok adagolását és a szedés időpontját. Segít abban, hogy Ön és kezelőorvosa is pontos képet kapjon a gyógyszereléséről."
+  },
+  {
+   "id": "card-vercukor",
+   "kind": "builtin",
+   "title": "Vércukorszint mérési napló",
+   "desc": "Nyomtatható, A4-es napló a rendszeres vércukorszint-mérések rögzítésére. Vigye magával az orvosi ellenőrzésekre, hogy pontos képet kapjon kezelőorvosa az értékek alakulásáról."
+  },
+  {
+   "id": "card-vernyomas",
+   "kind": "builtin",
+   "title": "Vérnyomás napló",
+   "desc": "Nyomtatható, A4-es napló a rendszeres vérnyomásmérések rögzítésére, dátummal és a mérés időpontjával, hogy kezelőorvosa pontos képet kapjon az értékek alakulásáról."
+  },
+  {
+   "id": "card-mit-hozzak",
+   "kind": "mit",
+   "title": "Mit hozzak magammal a gyógyszertárba?",
+   "intro": "Vényköteles készítmény kiváltásához az alábbiakra lesz szüksége:",
+   "items": [
+    "Saját TAJ-kártya (társadalombiztosítási azonosító jel)",
+    "A kiváltó személy saját személyazonosító igazolványa (személyi igazolvány, jogosítvány vagy útlevél)",
+    "Ha más helyett vált ki, érdemes tisztában lenni azzal, kinek a részére történik a kiváltás (a beteg TAJ száma szükséges)",
+    "Papíralapú recept esetén maga a recept",
+    "Rendszeresen szedett készítmények listája, ha van ilyen (segíti a gyógyszerészi tanácsadást)"
+   ]
+  },
+  {
+   "id": "card-idkartya",
+   "kind": "builtin",
+   "title": "Igazolvány méretű, nyomtatható kártya",
+   "desc": "Tárcában tartható kis kártya a TAJ szám és a rendszeresen szedett gyógyszerek rögzítésére, valamint a gyógyszertári ügyintézéshez szükséges teendők emlékeztetőjével."
+  }
+ ],
+ "hirdetesek": [],
+ "stats": {
+  "mode": "apps-script"
+ },
+ "rev": 1796773289605
 };
