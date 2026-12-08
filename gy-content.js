@@ -428,11 +428,64 @@
 
   /* ---------- egyedi PWA / böngésző ikon (ha fel van töltve) ---------- */
   function applyIcons() {
-    if (!C.pwa || !C.pwa.custom) return;
+    var P = C.pwa; if (!P || typeof P !== 'object') return;
     var q = C.rev ? '?v=' + encodeURIComponent(C.rev) : '';
     var a = D.querySelector('link[rel="apple-touch-icon"]'), i = D.querySelector('link[rel="icon"]');
-    if (a) a.setAttribute('href', 'ikon/apple-touch-icon.png' + q);
-    if (i) { i.setAttribute('href', 'ikon/icon-192.png' + q); i.setAttribute('type', 'image/png'); }
+    var ap = P.ios ? 'ikon/ios-180.png' : (P.def ? 'ikon/def-180.png' : ''), fi = P.android ? 'ikon/android-192.png' : (P.def ? 'ikon/def-192.png' : '');
+    if (a && ap) a.setAttribute('href', ap + q);
+    if (i && fi) { i.setAttribute('href', fi + q); i.setAttribute('type', 'image/png'); }
+  }
+
+  /* ---------- kártyák (játékok, web gyógyszerész) és dokumentumtár ---------- */
+  function firstText(el) { for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.nodeValue.trim()) return c; return null; }
+  function setText(el, v, max) { if (!el || typeof v !== 'string' || !v.trim()) return; var n = firstText(el), s = v.trim().slice(0, max); if (n) n.nodeValue = ' ' + s + ' '; else el.appendChild(D.createTextNode(s)); }
+  function okPath(p) { return typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p) && p.indexOf('..') < 0; }
+  function applyCards() {
+    var K = C.kartyak; if (!K || typeof K !== 'object') return;
+    [['jatekok', '#game-grid'], ['web', '#web-grid']].forEach(function (g) {
+      var list = K[g[0]], cont = D.querySelector(g[1]); if (!Array.isArray(list) || !cont) return;
+      list.forEach(function (it) {
+        if (!it || !/^[a-z0-9-]{1,40}$/.test(String(it.id || ''))) return;
+        var el = cont.querySelector('[data-card="' + it.id + '"]'); if (!el) return;
+        cont.appendChild(el);
+        setText(el.querySelector('h2'), it.title, 80); setText(el.querySelector('p'), it.desc, 400);
+        var cta = el.querySelector('.arrow, .card-link'); if (cta && !cta.querySelector('#spin-card-label')) setText(cta, it.cta, 40);
+      });
+    });
+  }
+  function fileLink(el, it) {
+    var lab = str(it.label, 'Letöltés', 40), a = D.createElement('a'); a.className = 'print-btn no-print'; a.href = it.file; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('download', ''); a.textContent = lab;
+    var btn = el.querySelector('.doc-item .print-btn');
+    if (btn) { btn.parentNode.replaceChild(a, btn); return; }
+    var di = el.querySelector('.doc-item');
+    if (!di) { di = D.createElement('div'); di.className = 'doc-item'; di.innerHTML = '<span></span>'; el.appendChild(di); }
+    var sp = di.querySelector('span'); if (sp && it.fname) sp.textContent = String(it.fname).slice(0, 80);
+    di.appendChild(a);
+  }
+  function applyDocs() {
+    var L = C.dokumentumtar, first = D.getElementById('card-naplo'); if (!Array.isArray(L) || !first) return;
+    var parent = first.parentNode, tail = null, cs = parent.children;
+    for (var i = 0; i < cs.length; i++) if (cs[i].classList.contains('card') && !cs[i].id && !cs[i].classList.contains('eeszt-card')) { tail = cs[i]; break; }
+    ['card-naplo', 'card-vercukor', 'card-vernyomas', 'card-mit-hozzak', 'card-idkartya'].forEach(function (b) {
+      if (!L.some(function (x) { return x && x.id === b; })) { var e = D.getElementById(b); if (e) e.style.display = 'none'; }
+    });
+    L.forEach(function (it) {
+      if (!it || !/^[A-Za-z0-9_-]{1,40}$/.test(String(it.id || ''))) return;
+      var el = D.getElementById(it.id);
+      if (!el) { if (it.kind !== 'file') return; el = D.createElement('div'); el.className = 'card'; el.id = it.id; el.innerHTML = '<h2></h2><p></p><div class="doc-item"><span></span></div>'; }
+      if (tail) parent.insertBefore(el, tail); else parent.appendChild(el);
+      el.style.display = '';
+      setText(el.querySelector('h2'), it.title, 100);
+      if (it.kind === 'mit') {
+        setText(el.querySelector('p'), it.intro, 300);
+        var ul = el.querySelector('ul.checklist'), li0 = ul && ul.querySelector('li'), ic = li0 && li0.querySelector('svg');
+        if (ul && Array.isArray(it.items)) { ul.innerHTML = ''; it.items.slice(0, 20).forEach(function (x) { if (typeof x !== 'string' || !x.trim()) return; var li = D.createElement('li'); if (ic) li.appendChild(ic.cloneNode(true)); li.appendChild(D.createTextNode(' ' + x.trim().slice(0, 300))); ul.appendChild(li); }); }
+      } else {
+        setText(el.querySelector('p'), it.desc, 600);
+        if (it.kind === 'file') { var sp = el.querySelector('.doc-item span'); if (sp && it.fname) sp.textContent = String(it.fname).slice(0, 80); }
+        if (okPath(it.file)) fileLink(el, it);
+      }
+    });
   }
 
   /* ---------- vélemény-kártyára kattintva megnyílik az összes vélemény (ugyanaz a link, mint a gombnál) ---------- */
@@ -460,6 +513,8 @@
 
   function init() {
     try { applyTexts(); } catch (e) {}
+    try { applyCards(); } catch (e) {}
+    try { applyDocs(); } catch (e) {}
     try { applyIcons(); } catch (e) {}
     try { var st = D.createElement('style'); st.textContent = PULSE + SOONCSS; D.head.appendChild(st); } catch (e) {}
     try { wireReviews(); } catch (e) {}

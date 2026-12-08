@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<script src="content/site.js"></script><script src="gy-content.js?v=20261206"></script>
+<script src="content/site.js"></script><script src="gy-content.js?v=20261208"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -363,6 +363,12 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
  }
 .fb-color { background-color: #1877F2;  }
 .fb-color .ico, .instagram-color .ico { font-size: 42px; }
+/* Híreink panel: a fejléc nem görög, csak a tartalom (nincs kilátszó fehér sáv, a háttér nem lapozódik) */
+.news-modal { overflow: hidden !important; overscroll-behavior: contain; }
+.news-content { display: flex; flex-direction: column; max-height: 96%; overflow: hidden; margin: 2% auto; }
+.news-header { flex: none; position: relative !important; }
+.news-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+@media screen and (max-width: 600px) { .news-content { margin: 0 auto; height: 100%; max-height: 100%; min-height: 0; } .news-body { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
 </style>
 </head>
 <body>
@@ -376,7 +382,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
             <li><a href="index.html#akciok-szekcio">Akcióink</a></li>
             <li><a href="index.html#szolgaltatasok">Szolgáltatások</a></li>
             <li>
-                <a href="index.html" style="color: #4CAF50; font-weight: 800;">
+                <a href="index.html#hirek" data-news="1" style="color: #4CAF50; font-weight: 800;">
                     Híreink
                     <span id="menu-emergency-icon" style="display: none; color: #ff4d4d; margin-left: 5px;">
                         <svg class="ico ico-exclamation-circle fas"><use href="#ico-exclamation-circle"></use></svg>
@@ -402,29 +408,29 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
   <div class="back-btn-row">
     <a class="back-btn" href="index.html"><svg class="ico ico-arrow-left"><use href="#ico-arrow-left"></use></svg> Vissza a főoldalra</a>
   </div>
-  <div class="grid">
-    <a class="card" href="tunetek-kereso.html" style="text-decoration:none; color:inherit;">
+  <div class="grid" id="web-grid">
+    <a class="card" data-card="tunetek-kereso" href="tunetek-kereso.html" style="text-decoration:none; color:inherit;">
       <div class="icon"><svg class="ico ico-magnifying-glass-plus"><use href="#ico-magnifying-glass-plus"></use></svg></div>
-      <h2 data-gy="web.panasz.cim">Gyakori panaszok – tájékoztató</h2>
-      <p class="desc" data-gy="web.panasz.leiras">Panaszai alapján kereshet gyógyhatású készítmény-kategóriákra. Tájékoztató jellegű, nem helyettesíti az orvosi diagnózist.</p>
+      <h2>Gyakori panaszok – tájékoztató</h2>
+      <p class="desc">Panaszai alapján kereshet gyógyhatású készítmény-kategóriákra. Tájékoztató jellegű, nem helyettesíti az orvosi diagnózist.</p>
       <span class="card-link">Kereső megnyitása <svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg></span>
     </a>
 
-    <a class="card" href="dokumentumtar.html" style="text-decoration:none; color:inherit;">
+    <a class="card" data-card="dokumentumtar" href="dokumentumtar.html" style="text-decoration:none; color:inherit;">
       <div class="icon"><svg class="ico ico-folder-open"><use href="#ico-folder-open"></use></svg></div>
-      <h2 data-gy="web.eeszt.cim">EESZT, Dokumentumtár és hasznos linkek</h2>
-      <p class="desc" data-gy="web.eeszt.leiras">Az EESZT online felülete, letölthető dokumentumok és hasznos tudnivalók a gyógyszertári ügyintézéshez.</p>
+      <h2>EESZT, Dokumentumtár és hasznos linkek</h2>
+      <p class="desc">Az EESZT online felülete, letölthető dokumentumok és hasznos tudnivalók a gyógyszertári ügyintézéshez.</p>
       <span class="card-link">Megnyitás <svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg></span>
     </a>
 
-    <a class="card" href="blog-tortenelem.html" style="text-decoration:none; color:inherit;">
+    <a class="card" data-card="blog-tortenelem" href="blog-tortenelem.html" style="text-decoration:none; color:inherit;">
       <div class="icon"><svg class="ico ico-book-open"><use href="#ico-book-open"></use></svg></div>
       <h2>Gyógyszertári Blog & Történelmünk</h2>
       <p class="desc">Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.</p>
       <span class="card-link">Megnyitás <svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg></span>
     </a>
 
-    <a class="card" href="receptek.html" style="text-decoration:none; color:inherit;">
+    <a class="card" data-card="receptek" href="receptek.html" style="text-decoration:none; color:inherit;">
       <div class="icon"><svg class="ico ico-utensils"><use href="#ico-utensils"></use></svg></div>
       <h2>Diétás és egészséges RECEPTEK</h2>
       <p class="desc">Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!</p>
@@ -886,7 +892,7 @@ if ('serviceWorker' in navigator) {
     document.body.style.overflow = 'auto';
   }
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-key="hireink"]');
+    var a = e.target.closest && e.target.closest('a[data-key="hireink"],a[data-news]');
     if (a) { e.preventDefault(); openNews(); return; }
     if (e.target === newsModal || (e.target.closest && e.target.closest('.close-news'))) closeNews();
   });

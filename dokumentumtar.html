@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<script src="content/site.js"></script><script src="gy-content.js?v=20261206"></script><script src="news-panel.js?v=20261206" defer></script>
+<script src="content/site.js"></script><script src="gy-content.js?v=20261208"></script><script src="news-panel.js?v=20261208" defer></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -194,7 +194,7 @@
 .id-card .ic-bring-l li { line-height:1.06; white-space:nowrap; font-size:var(--lf); font-weight:600; }
 .id-card .ic-bc { display:none; width:31mm; height:4.2mm; flex:none; }
 .id-card .ic-bc.on { display:block; }
-.id-card .ic-hours { border:1px solid #26394b; border-radius:2.2mm; padding:.9mm 1.5mm; font-size:var(--hf); font-weight:600; line-height:1.15; background:#f7f9fb; }
+.id-card .ic-hours { overflow-wrap:anywhere; border:1px solid #26394b; border-radius:2.2mm; padding:.9mm 1.5mm; font-size:var(--hf); font-weight:600; line-height:1.15; background:#f7f9fb; }
 .id-card .ic-hours b { display:block; font-size:var(--hf); color:var(--navy); font-weight:800; margin-bottom:.2mm; }
 .id-card { padding:5px 10px 6px !important; gap:2px !important; }
 .id-card .ic-main { grid-template-columns:1fr 33mm; }
@@ -432,7 +432,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
             <li><a href="index.html#akciok-szekcio">Akcióink</a></li>
             <li><a href="index.html#szolgaltatasok">Szolgáltatások</a></li>
             <li>
-                <a href="index.html" style="color: #4CAF50; font-weight: 800;">
+                <a href="index.html#hirek" data-news="1" style="color: #4CAF50; font-weight: 800;">
                     Híreink
                     <span id="menu-emergency-icon" style="display: none; color: #ff4d4d; margin-left: 5px;">
                         <svg class="ico ico-exclamation-circle fas"><use href="#ico-exclamation-circle"></use></svg>
@@ -751,7 +751,7 @@ var hx = document.getElementById('ic-hours-txt');
 if (hx && window.GY && GY.hoursCompact) { var ln = GY.hoursCompact(); if (ln.length) { hx.textContent = ''; ln.forEach(function (s, k) {
   if (k) hx.appendChild(document.createElement('br'));
   var q = s.indexOf(': '), day = s.slice(0, q + 1), rr = s.slice(q + 2).split(', ');
-  var a = document.createElement('span'); a.style.whiteSpace = 'nowrap'; a.textContent = day + ' '; hx.appendChild(a);
+  var a = document.createElement('span'); a.style.whiteSpace = 'nowrap'; a.textContent = day; hx.appendChild(a); hx.appendChild(document.createTextNode(' '));
   rr.forEach(function (r, i) { var e = document.createElement('span'); e.style.whiteSpace = 'nowrap'; e.textContent = r + (i < rr.length - 1 ? ', ' : ''); hx.appendChild(e); if (i < rr.length - 1) hx.appendChild(document.createTextNode(' ')); });
 }); } }
 sync();
