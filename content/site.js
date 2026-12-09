@@ -1168,17 +1168,17 @@ window.GY_CONTENT = {
  "kartyak": {
   "jatekok": [
    {
-    "id": "gyogynoveny-teszt",
-    "title": "Gyógynövény-párosító",
-    "desc": "Párosítsd össze a gyógynövényeket a hagyományos felhasználásukkal — hat feladvány minden körben.",
-    "cta": "Teszt indítása",
-    "fixedCta": false
-   },
-   {
     "id": "egeszsegugyi-kviz",
     "title": "Egészségügyi kvíz",
     "desc": "90 másodperc, véletlenszerű kérdések és azonnali összegzés. Vajon mennyi helyes választ érsz el?",
     "cta": "Játék indítása",
+    "fixedCta": false
+   },
+   {
+    "id": "gyogynoveny-teszt",
+    "title": "Gyógynövény-párosító",
+    "desc": "Párosítsd össze a gyógynövényeket a hagyományos felhasználásukkal — hat feladvány minden körben.",
+    "cta": "Teszt indítása",
     "fixedCta": false
    },
    {
@@ -1219,16 +1219,16 @@ window.GY_CONTENT = {
     "fixedCta": false
    },
    {
-    "id": "blog-tortenelem",
-    "title": "Gyógyszertári Blog & Történelmünk",
-    "desc": "Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.",
+    "id": "receptek",
+    "title": "Diétás és egészséges RECEPTEK",
+    "desc": "Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!",
     "cta": "Megnyitás",
     "fixedCta": false
    },
    {
-    "id": "receptek",
-    "title": "Diétás és egészséges RECEPTEK",
-    "desc": "Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!",
+    "id": "blog-tortenelem",
+    "title": "Gyógyszertári Blog & Történelmünk",
+    "desc": "Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.",
     "cta": "Megnyitás",
     "fixedCta": false
    }
@@ -1286,5 +1286,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796806606785
+ "rev": 1796806742670
 };
