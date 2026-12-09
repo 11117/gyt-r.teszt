@@ -1219,6 +1219,13 @@ window.GY_CONTENT = {
     "fixedCta": false
    },
    {
+    "id": "blog-tortenelem",
+    "title": "Gyógyszertári Blog & Történelmünk",
+    "desc": "Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.",
+    "cta": "Megnyitás",
+    "fixedCta": false
+   },
+   {
     "id": "receptek",
     "title": "Diétás és egészséges RECEPTEK",
     "desc": "Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!",
@@ -1226,13 +1233,43 @@ window.GY_CONTENT = {
     "fixedCta": false
    },
    {
-    "id": "blog-tortenelem",
-    "title": "Gyógyszertári Blog & Történelmünk",
-    "desc": "Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.",
-    "cta": "Megnyitás",
-    "fixedCta": false
+    "id": "haziorvosok",
+    "title": "Háziorvosok - Egészségház, Orgovány",
+    "desc": "Az önkormányzat honlapján található legfontosabb adatokat közvetlenül összefoglaltuk itt is:",
+    "cta": "Teljes, friss információ az önkormányzat oldalán",
+    "href": "https://orgovany.asp.lgov.hu/haziorvosok",
+    "fixedCta": false,
+    "blocks": [
+     {
+      "title": "I. számú háziorvosi körzet",
+      "ico": "steth",
+      "lines": [
+       "Dr. Takács Katalin",
+       "Rendelési idő: hétfőtől péntekig 08:00–13:00",
+       "Telefon: +36 20/ 929-12-26"
+      ]
+     },
+     {
+      "title": "II. számú háziorvosi körzet",
+      "ico": "steth",
+      "lines": [
+       "Dr. Faddi Zoltán",
+       "Rendelési idő: H: 8:30–12:30 · K: 13:00–17:00 · Sze: 8:30–12:30 · Cs: 13:00–17:00 · P: 13:00–17:00",
+       "Telefon: +36 76 376 102",
+       "Telefon (másodlagos): +36 76 376 031"
+      ]
+     },
+     {
+      "title": "Rendelő címe",
+      "ico": "house",
+      "lines": [
+       "Orgovány, Kossuth Lajos utca 60."
+      ]
+     }
+    ]
    }
-  ]
+  ],
+  "removed": []
  },
  "dokumentumtar": [
   {
@@ -1286,5 +1323,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796806742670
+ "rev": 1796809478016
 };
