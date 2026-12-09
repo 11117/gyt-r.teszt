@@ -1168,17 +1168,17 @@ window.GY_CONTENT = {
  "kartyak": {
   "jatekok": [
    {
-    "id": "egeszsegugyi-kviz",
-    "title": "Egészségügyi kvíz",
-    "desc": "90 másodperc, véletlenszerű kérdések és azonnali összegzés. Vajon mennyi helyes választ érsz el?",
-    "cta": "Játék indítása",
-    "fixedCta": false
-   },
-   {
     "id": "gyogynoveny-teszt",
     "title": "Gyógynövény-párosító",
     "desc": "Párosítsd össze a gyógynövényeket a hagyományos felhasználásukkal — hat feladvány minden körben.",
     "cta": "Teszt indítása",
+    "fixedCta": false
+   },
+   {
+    "id": "egeszsegugyi-kviz",
+    "title": "Egészségügyi kvíz",
+    "desc": "90 másodperc, véletlenszerű kérdések és azonnali összegzés. Vajon mennyi helyes választ érsz el?",
+    "cta": "Játék indítása",
     "fixedCta": false
    },
    {
@@ -1286,5 +1286,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796774079795
+ "rev": 1796806606785
 };
