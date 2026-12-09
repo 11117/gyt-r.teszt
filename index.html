@@ -2291,11 +2291,10 @@ if ('serviceWorker' in navigator) {
       }
       W.requestAnimationFrame(step);
     }
-    function newsOpen(){var n=D.getElementById('news-modal');return !!n&&W.getComputedStyle(n).display!=='none'}   // a hírek panel nyitva: az ajtós animáció nem figyeli a görgetést, a panel függetlenül görgethető
-    function active(){return !done&&!!sc&&view.classList.contains('active')&&!html.classList.contains('gyszt-lock')&&hero.offsetHeight>0&&!newsOpen()}
+    function active(){return !done&&!!sc&&view.classList.contains('active')&&!html.classList.contains('gyszt-lock')&&hero.offsetHeight>0}
     function skipEl(t,keys){
       if(!t||!t.closest)return false;
-      return !!t.closest('.news-modal,.modal-box,.rules-box,#gyszt-notice,#gyszt-settings-panel,[role="dialog"],nav,input,textarea,select,[contenteditable="true"]'+(keys?',button,a[href],summary,[role="button"]':''));
+      return !!t.closest('.modal-box,.rules-box,#gyszt-notice,#gyszt-settings-panel,[role="dialog"],nav,input,textarea,select,[contenteditable="true"]'+(keys?',button,a[href],summary,[role="button"]':''));
     }
     function intent(dir,ev){                                           // dir: 1 = lefelé, -1 = felfelé
       var y=W.pageYOffset||0;
