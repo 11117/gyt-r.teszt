@@ -424,7 +424,7 @@
   }
   function newsSeen() { var h = newestNews(); if (h) try { localStorage.setItem('gy_hir_lattam', newsKey(h)); } catch (e) {} }
   var SOONCSS = '.dot.dot-soon{background:#ffb74d!important;box-shadow:0 0 0 4px rgba(255,183,77,.35)!important}.qp-soon{color:#f08c00;font-weight:800}.qp-sub.is-soon{color:#b86e00}.qp-sub.is-soon b{color:#e68a00;font-size:1.08em}.dot.dot-exc{background:#ab47bc!important;box-shadow:0 0 0 4px rgba(171,71,188,.3)!important}.qp-exc{color:#9c27b0;font-weight:800}.qp-sub.is-exc{color:#7b1fa2}.qp-sub.is-exc b{color:#9c27b0;font-size:1.05em}.rk-box{margin:12px 0 0;padding:10px 14px;background:#f8eefb;border:1px solid #dcb7e8;border-left:5px solid #ab47bc;border-radius:12px;color:#6a1b82;font-size:.92rem;text-align:left}.rk-box b{color:#8e24aa}';
-  var PULSE = '#emergency-icon,#menu-emergency-icon{animation:gyBang 1.3s ease-in-out infinite!important}@keyframes gyBang{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}';
+  var PULSE = '#emergency-icon,#menu-emergency-icon{animation:gyBang 1.3s ease-in-out infinite!important}@keyframes gyBang{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}.gy-uj{display:inline-block;background:#e53935;color:#fff;font-weight:800;font-size:.7rem;line-height:1;letter-spacing:.02em;padding:4px 8px;border-radius:999px;vertical-align:middle;box-shadow:0 0 0 3px rgba(229,57,53,.25)}';
 
   /* ---------- egyedi PWA / böngésző ikon (ha fel van töltve) ---------- */
   function applyIcons() {
@@ -440,18 +440,76 @@
   function firstText(el) { for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.nodeValue.trim()) return c; return null; }
   function setText(el, v, max) { if (!el || typeof v !== 'string' || !v.trim()) return; var n = firstText(el), s = v.trim().slice(0, max); if (n) n.nodeValue = ' ' + s + ' '; else el.appendChild(D.createTextNode(s)); }
   function okPath(p) { return typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p) && p.indexOf('..') < 0; }
+  function okHref(h) { return typeof h === 'string' && h.length < 400 && !/[\s"'<>\\]/.test(h) && h.indexOf('..') < 0 && (/^https:\/\//i.test(h) || /^(tel|mailto):[A-Za-z0-9+@._%-]+$/.test(h) || /^#[A-Za-z0-9_-]+$/.test(h) || /^[A-Za-z0-9_][A-Za-z0-9_\-.\/]*(#[A-Za-z0-9_-]+)?$/.test(h)); }
+  var ARROW = '<svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg>';
+  var DOCICO = { steth: 'ico-stethoscope', house: 'ico-house-medical' };
+  function svgIco(id) { return D.getElementById(id) ? '<svg class="ico ' + id + '"><use href="#' + id + '"></use></svg>' : ''; }
+  function setIcon(el, p) {
+    var ic = el.querySelector('.icon'); if (!ic || !okPath(p)) return;
+    var im = D.createElement('img'); im.src = p + (C.rev ? '?v=' + encodeURIComponent(C.rev) : ''); im.alt = ''; im.setAttribute('aria-hidden', 'true'); im.style.cssText = 'width:68%;height:68%;object-fit:contain';
+    ic.innerHTML = ''; ic.appendChild(im);
+  }
+  function fillBlocks(el, blocks) {                  // részlet-blokkok (pl. háziorvosi körzetek): a .doctor-list újraépítése
+    var list = el.querySelector('.doctor-list');
+    if (!blocks.length) { if (list) list.parentNode.removeChild(list); return; }
+    if (!list) { list = D.createElement('div'); list.className = 'doctor-list'; var lk = el.querySelector('a.card-link'); if (lk) el.insertBefore(list, lk); else el.appendChild(list); }
+    list.innerHTML = '';
+    blocks.slice(0, 12).forEach(function (b) {
+      if (!b || typeof b !== 'object') return;
+      var it = D.createElement('div'), t = str(b.title, '', 100); it.className = 'doctor-item';
+      if (t) { var s = D.createElement('strong'); s.innerHTML = DOCICO[b.ico] ? svgIco(DOCICO[b.ico]) : ''; s.appendChild(D.createTextNode(' ' + t)); it.appendChild(s); }
+      (Array.isArray(b.lines) ? b.lines : []).slice(0, 12).forEach(function (l) { if (typeof l !== 'string' || !l.trim()) return; var sp = D.createElement('span'); sp.textContent = l.trim().slice(0, 240); it.appendChild(sp); });
+      list.appendChild(it);
+    });
+  }
+  function buildCard(g, it) {                        // admin által felvett új kártya
+    var web = g === 'web', blocks = web && Array.isArray(it.blocks) ? it.blocks : [], href = okHref(it.href) ? it.href : '', cta = str(it.cta, '', 80);
+    var el = D.createElement(href && !blocks.length ? 'a' : 'div'); el.className = 'card'; el.setAttribute('data-card', it.id);
+    if (el.tagName === 'A') { el.href = href; if (it.newTab) { el.target = '_blank'; el.rel = 'noopener'; } if (web) el.style.cssText = 'text-decoration:none;color:inherit;'; }
+    if (!web) el.setAttribute('data-cat', /^(kviz|gyerek|video)$/.test(it.cat || '') ? it.cat : '');
+    var ic = D.createElement('div'); ic.className = 'icon'; ic.innerHTML = svgIco(web ? 'ico-circle-info' : 'ico-star'); el.appendChild(ic);
+    var h = D.createElement('h2'); h.textContent = str(it.title, '', 80); el.appendChild(h);
+    var d = str(it.desc, '', 400); if (d) { var p = D.createElement('p'); if (web) p.className = 'desc'; p.textContent = d; el.appendChild(p); }
+    if (blocks.length) fillBlocks(el, blocks);
+    if (href && cta) {
+      var l = D.createElement(el.tagName === 'A' ? 'span' : 'a'); l.className = web ? 'card-link' : 'arrow';
+      if (l.tagName === 'A') { l.href = href; l.style.marginTop = '14px'; if (it.newTab) { l.target = '_blank'; l.rel = 'noopener'; } }
+      l.appendChild(D.createTextNode(cta + ' ')); l.insertAdjacentHTML('beforeend', ARROW); el.appendChild(l);
+    }
+    return el;
+  }
   function applyCards() {
     var K = C.kartyak; if (!K || typeof K !== 'object') return;
+    var gone = Array.isArray(K.removed) ? K.removed : [];
     [['jatekok', '#game-grid'], ['web', '#web-grid']].forEach(function (g) {
       var list = K[g[0]], cont = D.querySelector(g[1]); if (!Array.isArray(list) || !cont) return;
+      if (g[0] === 'web') for (var ci = 0; ci < cont.children.length; ci++) {       // a háziorvosok kártya jelölése (a HTML-ben nincs data-card)
+        var ce = cont.children[ci], h2 = ce.querySelector && ce.querySelector('h2');
+        if (ce.classList.contains('card') && !ce.hasAttribute('data-card') && h2 && /^Háziorvos/.test(h2.textContent.trim())) ce.setAttribute('data-card', 'haziorvosok');
+      }
+      gone.forEach(function (id) { if (!/^[a-z0-9-]{1,40}$/.test(String(id))) return; var e = cont.querySelector('[data-card="' + id + '"]'); if (e) e.parentNode.removeChild(e); });
       list.forEach(function (it) {
         if (!it || !/^[a-z0-9-]{1,40}$/.test(String(it.id || ''))) return;
-        var el = cont.querySelector('[data-card="' + it.id + '"]'); if (!el) return;
+        var el = cont.querySelector('[data-card="' + it.id + '"]');
+        if (it.hidden) { if (el) el.parentNode.removeChild(el); return; }
+        if (!el) { if (!it.custom) return; el = buildCard(g[0], it); }
+        else {
+          setText(el.querySelector('h2'), it.title, 80); setText(el.querySelector('p'), it.desc, 400);
+          var cta = el.querySelector('.arrow, .card-link'); if (cta && !cta.querySelector('#spin-card-label')) { setText(cta, it.cta, 80); if (cta.tagName === 'A' && okHref(it.href)) cta.href = it.href; }
+          if (Array.isArray(it.blocks)) fillBlocks(el, it.blocks.filter(function (b) { return b && (str(b.title, '', 100) || (Array.isArray(b.lines) && b.lines.length)); }));
+        }
         cont.appendChild(el);
-        setText(el.querySelector('h2'), it.title, 80); setText(el.querySelector('p'), it.desc, 400);
-        var cta = el.querySelector('.arrow, .card-link'); if (cta && !cta.querySelector('#spin-card-label')) setText(cta, it.cta, 40);
+        if (it.icon) setIcon(el, it.icon);
       });
     });
+    var fl = D.getElementById('game-filters'), gg = D.querySelector('#game-grid');       // a szűrőgombok az új kártyákra is hassanak
+    if (fl && gg && !fl._gy) {
+      fl._gy = 1;
+      fl.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.game-filter'); if (!b) return; var cat = b.getAttribute('data-cat');
+        gg.querySelectorAll('.card').forEach(function (c) { c.classList.toggle('is-hidden', !(cat === 'all' || (c.getAttribute('data-cat') || '').split(' ').indexOf(cat) !== -1)); });
+      });
+    }
   }
   function fileLink(el, it) {
     var lab = str(it.label, 'Letöltés', 40), a = D.createElement('a'); a.className = 'print-btn no-print'; a.href = it.file; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('download', ''); a.textContent = lab;
@@ -514,6 +572,7 @@
   function init() {
     try { applyTexts(); } catch (e) {}
     try { applyCards(); } catch (e) {}
+    try { ['emergency-icon', 'menu-emergency-icon'].forEach(function (id) { var b = D.getElementById(id); if (b) { b.innerHTML = '<span class="gy-uj">Új!</span>'; b.setAttribute('title', 'Új hír!'); } }); } catch (e) {}
     try { applyDocs(); } catch (e) {}
     try { applyIcons(); } catch (e) {}
     try { var st = D.createElement('style'); st.textContent = PULSE + SOONCSS; D.head.appendChild(st); } catch (e) {}
