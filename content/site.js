@@ -1292,8 +1292,8 @@ window.GY_CONTENT = {
    "kind": "builtin",
    "title": "Vérnyomás napló",
    "desc": "Nyomtatható, A4-es napló a rendszeres vérnyomásmérések rögzítésére, dátummal és a mérés időpontjával, hogy kezelőorvosa pontos képet kapjon az értékek alakulásáról.",
-   "file": "dokumentumok/Vernyomas_meresi_naplo___Gondviseles_Gyogyszertar.pdf",
-   "fname": "Vérnyomás mérési napló.pdf",
+   "file": "",
+   "fname": "",
    "label": "Letöltés (PDF)"
   },
   {
@@ -1329,5 +1329,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796867373294
+ "rev": 1796867464148
 };
