@@ -1282,13 +1282,19 @@ window.GY_CONTENT = {
    "id": "card-vercukor",
    "kind": "builtin",
    "title": "Vércukorszint mérési napló",
-   "desc": "Nyomtatható, A4-es napló a rendszeres vércukorszint-mérések rögzítésére. Vigye magával az orvosi ellenőrzésekre, hogy pontos képet kapjon kezelőorvosa az értékek alakulásáról."
+   "desc": "Nyomtatható, A4-es napló a rendszeres vércukorszint-mérések rögzítésére. Vigye magával az orvosi ellenőrzésekre, hogy pontos képet kapjon kezelőorvosa az értékek alakulásáról.",
+   "file": "dokumentumok/Vercukorszint_meresi_naplo___Gondviseles_Gyogyszertar.pdf",
+   "fname": "Vércukorszint mérési napló.pdf",
+   "label": "Letöltés (PDF)"
   },
   {
    "id": "card-vernyomas",
    "kind": "builtin",
    "title": "Vérnyomás napló",
-   "desc": "Nyomtatható, A4-es napló a rendszeres vérnyomásmérések rögzítésére, dátummal és a mérés időpontjával, hogy kezelőorvosa pontos képet kapjon az értékek alakulásáról."
+   "desc": "Nyomtatható, A4-es napló a rendszeres vérnyomásmérések rögzítésére, dátummal és a mérés időpontjával, hogy kezelőorvosa pontos képet kapjon az értékek alakulásáról.",
+   "file": "dokumentumok/Vernyomas_meresi_naplo___Gondviseles_Gyogyszertar.pdf",
+   "fname": "Vérnyomás mérési napló.pdf",
+   "label": "Letöltés (PDF)"
   },
   {
    "id": "card-mit-hozzak",
@@ -1323,5 +1329,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796809478016
+ "rev": 1796867207213
 };
