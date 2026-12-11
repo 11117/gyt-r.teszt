@@ -1201,6 +1201,19 @@ window.GY_CONTENT = {
     "desc": "Egészséges életmódhoz, gyógynövényekhez és a gyógyszertárhoz kapcsolódó, ingyenesen letölthető színezők a legkisebbeknek.",
     "cta": "Színezők megnyitása",
     "fixedCta": false
+   },
+   {
+    "id": "memoria-nyomtathato",
+    "custom": true,
+    "dflt": true,
+    "title": "Gyógyszertári memóriajáték (nyomtatható)",
+    "desc": "Töltsd le és nyomtasd ki a 16 kártyás memóriajátékot (8 pár), vágd ki a kártyákat, és játssz családdal, barátokkal!",
+    "cta": "Letöltés / nyomtatás (PDF)",
+    "href": "dokumentumok/Gyogyszertari_memoriajatek.pdf",
+    "file": "dokumentumok/Gyogyszertari_memoriajatek.pdf",
+    "fname": "Gyógyszertári memóriajáték.pdf",
+    "newTab": true,
+    "cat": "gyerek"
    }
   ],
   "web": [
@@ -1276,7 +1289,10 @@ window.GY_CONTENT = {
    "id": "card-naplo",
    "kind": "builtin",
    "title": "Gyógyszerelési napló",
-   "desc": "Nyomtatható napló, amelyben nyomon követheti a rendszeresen szedett készítményeit, azok adagolását és a szedés időpontját. Segít abban, hogy Ön és kezelőorvosa is pontos képet kapjon a gyógyszereléséről."
+   "desc": "Nyomtatható napló, amelyben nyomon követheti a rendszeresen szedett készítményeit, azok adagolását és a szedés időpontját. Segít abban, hogy Ön és kezelőorvosa is pontos képet kapjon a gyógyszereléséről.",
+   "file": "dokumentumok/Gyogyszerelesi_naplo___Gondviseles_Gyogyszertar.pdf",
+   "fname": "Gyógyszerelési napló.pdf",
+   "label": "Letöltés (PDF)"
   },
   {
    "id": "card-vercukor",
@@ -1343,5 +1359,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796990214683
+ "rev": 1797033566103
 };
