@@ -1330,9 +1330,18 @@ window.GY_CONTENT = {
   }
  ],
  "dokumentumtarV": 2,
- "hirdetesek": [],
+ "hirdetesek": [
+  {
+   "src": "hirdetesek/AD1.jpg",
+   "href": "receptek.html",
+   "alt": "Receptgyűjtemény-egészséges és diétás receptek",
+   "from": "",
+   "to": "",
+   "newTab": false
+  }
+ ],
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796989240452
+ "rev": 1796989414859
 };
