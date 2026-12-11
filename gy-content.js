@@ -511,6 +511,44 @@
       });
     }
   }
+  /* ---------- hírek: a képek nagyíthatók (koppintás/kattintás: megnyit, újabb koppintás: nagyít; × vagy Esc: bezár) ---------- */
+  (function () {
+    var st = D.createElement('style');
+    st.textContent = 'img.news-img{cursor:zoom-in}#gy-lb{position:fixed;inset:0;z-index:100000;background:rgba(10,18,14,.92);display:flex;align-items:center;justify-content:center;overflow:auto;touch-action:pan-x pan-y pinch-zoom}#gy-lb img{max-width:96vw;max-height:92vh;object-fit:contain;cursor:zoom-in;border-radius:6px;box-shadow:0 8px 40px rgba(0,0,0,.5)}#gy-lb.z{align-items:flex-start;justify-content:flex-start}#gy-lb.z img{max-width:none;max-height:none;width:200vw;cursor:zoom-out}#gy-lb button{position:fixed;top:12px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#1b4d3e;font-size:26px;line-height:1;cursor:pointer;z-index:2;box-shadow:0 2px 10px rgba(0,0,0,.4)}';
+    D.head.appendChild(st);
+    function close() { var o = D.getElementById('gy-lb'); if (o) o.parentNode.removeChild(o); }
+    D.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    D.addEventListener('click', function (e) {
+      var im = e.target && e.target.closest && e.target.closest('img.news-img'); if (!im) return;
+      e.preventDefault(); close();
+      var o = D.createElement('div'); o.id = 'gy-lb'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Kép megtekintése');
+      var b = D.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Bezárás'); b.textContent = '×';
+      var i2 = D.createElement('img'); i2.src = im.currentSrc || im.src; i2.alt = im.alt || '';
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); close(); });
+      i2.addEventListener('click', function (ev) { ev.stopPropagation(); o.classList.toggle('z'); });
+      o.addEventListener('click', close); o.appendChild(i2); o.appendChild(b); D.body.appendChild(o);
+    });
+  })();
+  /* ---------- lábléc „Készítette” → impresszum „A weboldal technikai üzemeltetése”; telefonpanel bezárása mellékattintásra ---------- */
+  function techAnchor() {
+    Array.prototype.forEach.call(D.querySelectorAll('h2,h3'), function (h) { if (/technikai üzemeltet/i.test(h.textContent || '')) h.id = 'technikai-uzemeltetes'; });
+    if (W.location.hash === '#technikai-uzemeltetes') { var t = D.getElementById('technikai-uzemeltetes'); if (t && t.scrollIntoView) t.scrollIntoView(); }
+  }
+  function footerCredit() {
+    var onImp = /impresszum\.html$/.test(W.location.pathname);
+    Array.prototype.forEach.call(D.querySelectorAll('a'), function (a) {
+      if (!/Vetési Ábel Márk/.test(a.textContent || '') || !a.parentNode || !/Készítette/.test(a.parentNode.textContent || '')) return;
+      a.setAttribute('href', (onImp ? '' : 'impresszum.html') + '#technikai-uzemeltetes'); a.removeAttribute('target');
+    });
+    techAnchor(); setTimeout(techAnchor, 500); setTimeout(techAnchor, 1500);
+  }
+  D.addEventListener('click', function (e) {
+    var p = D.getElementById('quick-phone-panel'), b = D.getElementById('quick-phone-button');
+    if (!p || !p.classList.contains('is-open')) return;
+    if (p.contains(e.target) || (b && b.contains(e.target))) return;
+    p.classList.remove('is-open'); if (b) b.setAttribute('aria-expanded', 'false');
+  });
+  D.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var p = D.getElementById('quick-phone-panel'), b = D.getElementById('quick-phone-button'); if (p && p.classList.contains('is-open')) { p.classList.remove('is-open'); if (b) b.setAttribute('aria-expanded', 'false'); } });
   window.gyPrintFile = function (url) {              // fájl nyomtatása: PDF/kép/szöveg rejtett keretből; mobilon és más típusnál megnyitás új lapon
     var ext = String(url).split('?')[0].split('.').pop().toLowerCase(), mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (mob || !/^(pdf|png|jpe?g|gif|webp|svg|txt)$/.test(ext)) { window.open(url, '_blank', 'noopener'); return; }
@@ -597,6 +635,7 @@
   function init() {
     try { applyTexts(); } catch (e) {}
     try { applyCards(); } catch (e) {}
+    try { footerCredit(); } catch (e) {}
     try { ['emergency-icon', 'menu-emergency-icon'].forEach(function (id) { var b = D.getElementById(id); if (b) { b.innerHTML = '<span class="gy-uj">Új!</span>'; b.setAttribute('title', 'Új hír!'); } }); } catch (e) {}
     try { applyDocs(); } catch (e) {}
     try { applyIcons(); } catch (e) {}

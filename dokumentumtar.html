@@ -498,8 +498,8 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
     <h2><svg class="ico ico-notes-medical"><use href="#ico-notes-medical"></use></svg> Gyógyszerelési napló</h2>
     <p>Nyomtatható napló, amelyben nyomon követheti a rendszeresen szedett készítményeit, azok adagolását és a szedés időpontját. Segít abban, hogy Ön és kezelőorvosa is pontos képet kapjon a gyógyszereléséről.</p>
     <div class="doc-item">
-      <span>Gyógyszerelési napló (nyomtatható)</span>
-      <button class="print-btn no-print" onclick="printCardOnly('card-naplo', 'naplo')"><svg class="ico ico-print"><use href="#ico-print"></use></svg> Nyomtatás</button>
+      <span>Gyógyszerelési napló (PDF, fekvő A4)</span>
+      <div class="doc-actions no-print" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="print-btn no-print" onclick="gyPrintFile('dokumentumok/Gyogyszerelesi_naplo___Gondviseles_Gyogyszertar.pdf')"><svg class="ico ico-print"><use href="#ico-print"></use></svg> Nyomtatás</button><a class="print-btn no-print" href="dokumentumok/Gyogyszerelesi_naplo___Gondviseles_Gyogyszertar.pdf" target="_blank" rel="noopener" download>Letöltés (PDF)</a></div>
     </div>
     <div id="naplo" class="print-doc" style="margin-top:16px; display:none;">
       <div class="print-page-header">
