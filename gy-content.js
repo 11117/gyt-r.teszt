@@ -511,14 +511,28 @@
       });
     }
   }
+  window.gyPrintFile = function (url) {              // fájl nyomtatása: PDF/kép/szöveg rejtett keretből; mobilon és más típusnál megnyitás új lapon
+    var ext = String(url).split('?')[0].split('.').pop().toLowerCase(), mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (mob || !/^(pdf|png|jpe?g|gif|webp|svg|txt)$/.test(ext)) { window.open(url, '_blank', 'noopener'); return; }
+    var f = D.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1200px;border:0';
+    f.onload = function () { setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.open(url, '_blank', 'noopener'); } setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 90000); }, 500); };
+    f.src = url; D.body.appendChild(f);
+  };
   function fileLink(el, it) {
     var lab = str(it.label, 'Letöltés', 40), a = D.createElement('a'); a.className = 'print-btn no-print'; a.href = it.file; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('download', ''); a.textContent = lab;
-    var btn = el.querySelector('.doc-item .print-btn');
-    if (btn) { btn.parentNode.replaceChild(a, btn); return; }
+    var box = D.createElement('div'); box.className = 'doc-actions no-print'; box.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
+    if (/\.(pdf|png|jpe?g|gif|webp|svg|txt)$/i.test(it.file)) {
+      var pb = D.createElement('button'); pb.type = 'button'; pb.className = 'print-btn no-print';
+      pb.innerHTML = D.getElementById('ico-print') ? '<svg class="ico ico-print"><use href="#ico-print"></use></svg> ' : ''; pb.appendChild(D.createTextNode('Nyomtatás'));
+      pb.addEventListener('click', function () { window.gyPrintFile(it.file); }); box.appendChild(pb);
+    }
+    box.appendChild(a);
+    var old = el.querySelector('.doc-item .doc-actions') || el.querySelector('.doc-item .print-btn');
+    if (old) { old.parentNode.replaceChild(box, old); var sp0 = el.querySelector('.doc-item span'); if (sp0 && it.fname) sp0.textContent = String(it.fname).slice(0, 80); return; }
     var di = el.querySelector('.doc-item');
     if (!di) { di = D.createElement('div'); di.className = 'doc-item'; di.innerHTML = '<span></span>'; el.appendChild(di); }
     var sp = di.querySelector('span'); if (sp && it.fname) sp.textContent = String(it.fname).slice(0, 80);
-    di.appendChild(a);
+    di.appendChild(box);
   }
   function applyDocs() {
     var L = C.dokumentumtar, first = D.getElementById('card-naplo'); if (!Array.isArray(L) || !first) return;
