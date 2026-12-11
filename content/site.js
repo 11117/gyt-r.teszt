@@ -984,7 +984,7 @@ window.GY_CONTENT = {
    "fbHide": false
   },
   {
-   "title": "100 éves Jubileum",
+   "title": "100 éves Jubileum-Ünnepeljünk együtt!",
    "date": "2026-12-11",
    "text": "Dec. 16.- Mehet a naptárba! \nÜnnepeljük közösen az orgoványi gyógyszertár fennállásának 100. évfordulóját! \nVárunk szeretettel mindenkit! Részletekről érdeklődjön személyesen a gyógyszertárban! ",
    "images": [
@@ -994,7 +994,7 @@ window.GY_CONTENT = {
     "kepek/hirek/V_gleges_plak_t_2_upscaled.jpg"
    ],
    "sizes": [
-    66
+    50
    ],
    "fbUrl": "https://www.facebook.com/share/p/1DwvkTBsMF/",
    "fbLabel": "",
@@ -1334,5 +1334,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796988281255
+ "rev": 1796988394511
 };
