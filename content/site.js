@@ -994,7 +994,7 @@ window.GY_CONTENT = {
     "kepek/hirek/V_gleges_plak_t_2_upscaled.jpg"
    ],
    "sizes": [
-    50
+    33
    ],
    "fbUrl": "https://www.facebook.com/share/p/1DwvkTBsMF/",
    "fbLabel": "",
@@ -1343,5 +1343,5 @@ window.GY_CONTENT = {
  "stats": {
   "mode": "apps-script"
  },
- "rev": 1796990143729
+ "rev": 1796990214683
 };
