@@ -273,7 +273,7 @@
     } else {
       var n = nextOpen(), txt = nextText(n);
       enable(false); st.className = 'qp-status is-closed'; st.innerHTML = 'Jelenleg <span class="qp-closed">ZÁRVA!</span>';
-      sub.className = 'qp-sub is-shown'; sub.textContent = 'Kérjük nyitvatartási időben telefonáljon' + (txt ? ', legközelebbi nyitás: ' + txt : '.');
+      sub.className = 'qp-sub is-shown'; sub.innerHTML = 'Kérjük nyitvatartási időben telefonáljon!' + (txt ? '<br><span style="color:#6b7a88;font-weight:600">Legközelebbi nyitás: ' + esc(txt) + '</span>' : '');
     }
   }
 
@@ -514,9 +514,11 @@
   window.gyPrintFile = function (url) {              // fájl nyomtatása: PDF/kép/szöveg rejtett keretből; mobilon és más típusnál megnyitás új lapon
     var ext = String(url).split('?')[0].split('.').pop().toLowerCase(), mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (mob || !/^(pdf|png|jpe?g|gif|webp|svg|txt)$/.test(ext)) { window.open(url, '_blank', 'noopener'); return; }
-    var f = D.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1200px;border:0';
+    var go = function () { var f = D.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1200px;border:0';
     f.onload = function () { setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.open(url, '_blank', 'noopener'); } setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 90000); }, 500); };
-    f.src = url; D.body.appendChild(f);
+    f.src = url; D.body.appendChild(f); };
+    if (!W.fetch) { go(); return; }
+    W.fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) { if (r.ok) go(); else W.alert('A fájl jelenleg nem érhető el. Kérjük, próbálja meg később, vagy kérje a gyógyszertárban.'); }).catch(function () { go(); });
   };
   function fileLink(el, it) {
     var lab = str(it.label, 'Letöltés', 40), a = D.createElement('a'); a.className = 'print-btn no-print'; a.href = it.file; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('download', ''); a.textContent = lab;
@@ -538,7 +540,7 @@
     var L = C.dokumentumtar, first = D.getElementById('card-naplo'); if (!Array.isArray(L) || !first) return;
     var parent = first.parentNode, tail = null, cs = parent.children;
     for (var i = 0; i < cs.length; i++) if (cs[i].classList.contains('card') && !cs[i].id && !cs[i].classList.contains('eeszt-card')) { tail = cs[i]; break; }
-    ['card-naplo', 'card-vercukor', 'card-vernyomas', 'card-mit-hozzak', 'card-idkartya'].forEach(function (b) {
+    ['card-naplo', 'card-vercukor', 'card-vernyomas', 'card-mit-hozzak', 'card-idkartya'].concat(C.dokumentumtarV >= 2 ? ['card-eeszt'] : []).forEach(function (b) {
       if (!L.some(function (x) { return x && x.id === b; })) { var e = D.getElementById(b); if (e) e.style.display = 'none'; }
     });
     L.forEach(function (it) {
@@ -548,7 +550,16 @@
       if (tail) parent.insertBefore(el, tail); else parent.appendChild(el);
       el.style.display = '';
       setText(el.querySelector('h2'), it.title, 100);
-      if (it.kind === 'mit') {
+      if (it.kind === 'eeszt') {
+        var ps = el.querySelectorAll('p'), bs = el.querySelectorAll('.eeszt-btn');
+        if (ps[0] && it.intro) ps[0].textContent = str(it.intro, '', 900);
+        [[bs[0], it.appLabel, it.appUrl], [bs[1], it.playLabel, it.playUrl]].forEach(function (x) {
+          if (!x[0]) return; if (okHref(x[2])) x[0].setAttribute('href', x[2]);
+          if (x[1]) { var tn = null; for (var k = x[0].childNodes.length - 1; k >= 0; k--) if (x[0].childNodes[k].nodeType === 3) { tn = x[0].childNodes[k]; break; } if (tn) tn.nodeValue = ' ' + str(x[1], '', 60); }
+        });
+        var wl = ps[1] && ps[1].querySelector('a'); if (wl) { if (okHref(it.webUrl)) wl.setAttribute('href', it.webUrl); if (it.webLabel) wl.textContent = str(it.webLabel, '', 80); }
+        if (ps[2] && it.note) { var sv = ps[2].querySelector('svg'); ps[2].textContent = ''; if (sv) ps[2].appendChild(sv); ps[2].appendChild(D.createTextNode(' ' + str(it.note, '', 700))); }
+      } else if (it.kind === 'mit') {
         setText(el.querySelector('p'), it.intro, 300);
         var ul = el.querySelector('ul.checklist'), li0 = ul && ul.querySelector('li'), ic = li0 && li0.querySelector('svg');
         if (ul && Array.isArray(it.items)) { ul.innerHTML = ''; it.items.slice(0, 20).forEach(function (x) { if (typeof x !== 'string' || !x.trim()) return; var li = D.createElement('li'); if (ic) li.appendChild(ic.cloneNode(true)); li.appendChild(D.createTextNode(' ' + x.trim().slice(0, 300))); ul.appendChild(li); }); }
