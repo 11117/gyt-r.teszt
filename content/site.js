@@ -1354,7 +1354,7 @@ window.GY_CONTENT = {
  },
  "ai": {
   "enabled": true,
-  "url": "",
+  "url": "https://jolly-frost-36dd.gyogyszertar76.workers.dev/",
   "welcome": "",
   "extra": "",
   "qa": ""
@@ -1438,5 +1438,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1797162526560
+ "rev": 1797163108518
 };
