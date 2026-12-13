@@ -981,7 +981,8 @@ window.GY_CONTENT = {
    ],
    "fbUrl": "",
    "fbLabel": "",
-   "fbHide": false
+   "fbHide": false,
+   "fbEmbed": ""
   },
   {
    "title": "100 éves Jubileum-Ünnepeljünk együtt!",
@@ -998,7 +999,8 @@ window.GY_CONTENT = {
    ],
    "fbUrl": "https://www.facebook.com/share/p/1DwvkTBsMF/",
    "fbLabel": "",
-   "fbHide": false
+   "fbHide": false,
+   "fbEmbed": ""
   }
  ],
  "rendkivuli": [],
@@ -1214,6 +1216,12 @@ window.GY_CONTENT = {
     "fname": "Gyógyszertári memóriajáték.pdf",
     "newTab": true,
     "cat": "gyerek"
+   },
+   {
+    "id": "hirdetes-panel",
+    "ad": true,
+    "nodel": true,
+    "title": "Hirdetés – figyelmébe ajánljuk:"
    }
   ],
   "web": [
@@ -1280,9 +1288,70 @@ window.GY_CONTENT = {
       ]
      }
     ]
+   },
+   {
+    "id": "hirdetes-panel",
+    "ad": true,
+    "nodel": true,
+    "title": "Hirdetés – figyelmébe ajánljuk:"
    }
   ],
   "removed": []
+ },
+ "menu": {
+  "nav": [
+   {
+    "k": "akciok",
+    "l": "Akcióink"
+   },
+   {
+    "k": "szolgaltatasok",
+    "l": "Szolgáltatások"
+   },
+   {
+    "k": "hirek",
+    "l": "Híreink"
+   },
+   {
+    "k": "jatekok",
+    "l": "Ismeretterjesztő játékok"
+   },
+   {
+    "k": "webgyogyszeresz",
+    "l": "Web gyógyszerész"
+   },
+   {
+    "k": "nyitvatartas",
+    "l": "Nyitvatartás"
+   },
+   {
+    "k": "terkep",
+    "l": "Térkép"
+   },
+   {
+    "k": "kapcsolat",
+    "l": "Kapcsolat"
+   }
+  ],
+  "fooldal": {
+   "order": [
+    "szolgaltatasok",
+    "nyitvatartas",
+    "terkep-szekcio",
+    "kapcsolat",
+    "gy-ad-szekcio"
+   ],
+   "hidden": [
+    "gy-ad-szekcio"
+   ]
+  }
+ },
+ "ai": {
+  "enabled": true,
+  "url": "https://jolly-frost-36dd.gyogyszertar76.workers.dev/",
+  "welcome": "",
+  "extra": "",
+  "qa": ""
  },
  "dokumentumtar": [
   {
@@ -1363,5 +1432,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1797033857989
+ "rev": 1797160999751
 };
