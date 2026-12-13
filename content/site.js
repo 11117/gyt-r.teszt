@@ -1205,12 +1205,6 @@ window.GY_CONTENT = {
     "fixedCta": false
    },
    {
-    "id": "hirdetes-panel",
-    "ad": true,
-    "nodel": true,
-    "title": "Hirdetés – figyelmébe ajánljuk:"
-   },
-   {
     "id": "memoria-nyomtathato",
     "custom": true,
     "dflt": true,
@@ -1222,6 +1216,12 @@ window.GY_CONTENT = {
     "fname": "Gyógyszertári memóriajáték.pdf",
     "newTab": true,
     "cat": "gyerek"
+   },
+   {
+    "id": "hirdetes-panel",
+    "ad": true,
+    "nodel": true,
+    "title": "Hirdetés – figyelmébe ajánljuk:"
    }
   ],
   "web": [
@@ -1240,6 +1240,12 @@ window.GY_CONTENT = {
     "fixedCta": false
    },
    {
+    "id": "hirdetes-panel",
+    "ad": true,
+    "nodel": true,
+    "title": "Hirdetés – figyelmébe ajánljuk:"
+   },
+   {
     "id": "blog-tortenelem",
     "title": "Gyógyszertári Blog & Történelmünk",
     "desc": "Ismerje meg a Gondviselés Gyógyszertár történetét alapításától napjainkig.",
@@ -1252,12 +1258,6 @@ window.GY_CONTENT = {
     "desc": "Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!",
     "cta": "Megnyitás",
     "fixedCta": false
-   },
-   {
-    "id": "hirdetes-panel",
-    "ad": true,
-    "nodel": true,
-    "title": "Hirdetés – figyelmébe ajánljuk:"
    },
    {
     "id": "haziorvosok",
@@ -1432,5 +1432,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1797162227597
+ "rev": 1797162325106
 };
