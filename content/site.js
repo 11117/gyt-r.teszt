@@ -1205,6 +1205,12 @@ window.GY_CONTENT = {
     "fixedCta": false
    },
    {
+    "id": "hirdetes-panel",
+    "ad": true,
+    "nodel": true,
+    "title": "Hirdetés – figyelmébe ajánljuk:"
+   },
+   {
     "id": "memoria-nyomtathato",
     "custom": true,
     "dflt": true,
@@ -1216,12 +1222,6 @@ window.GY_CONTENT = {
     "fname": "Gyógyszertári memóriajáték.pdf",
     "newTab": true,
     "cat": "gyerek"
-   },
-   {
-    "id": "hirdetes-panel",
-    "ad": true,
-    "nodel": true,
-    "title": "Hirdetés – figyelmébe ajánljuk:"
    }
   ],
   "web": [
@@ -1252,6 +1252,12 @@ window.GY_CONTENT = {
     "desc": "Receptgyűjtemény egészséges levesekkel, főételekkel, italokkal és desszertekkel!",
     "cta": "Megnyitás",
     "fixedCta": false
+   },
+   {
+    "id": "hirdetes-panel",
+    "ad": true,
+    "nodel": true,
+    "title": "Hirdetés – figyelmébe ajánljuk:"
    },
    {
     "id": "haziorvosok",
@@ -1288,12 +1294,6 @@ window.GY_CONTENT = {
       ]
      }
     ]
-   },
-   {
-    "id": "hirdetes-panel",
-    "ad": true,
-    "nodel": true,
-    "title": "Hirdetés – figyelmébe ajánljuk:"
    }
   ],
   "removed": []
@@ -1347,8 +1347,8 @@ window.GY_CONTENT = {
   }
  },
  "ai": {
-  "enabled": true,
-  "url": "https://jolly-frost-36dd.gyogyszertar76.workers.dev/",
+  "enabled": false,
+  "url": "",
   "welcome": "",
   "extra": "",
   "qa": ""
@@ -1432,5 +1432,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1797160999751
+ "rev": 1797162227597
 };
