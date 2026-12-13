@@ -1302,35 +1302,43 @@ window.GY_CONTENT = {
   "nav": [
    {
     "k": "akciok",
-    "l": "Akcióink"
+    "l": "Akcióink",
+    "h": ""
    },
    {
     "k": "szolgaltatasok",
-    "l": "Szolgáltatások"
+    "l": "Szolgáltatások",
+    "h": ""
    },
    {
     "k": "hirek",
-    "l": "Híreink"
+    "l": "Híreink",
+    "h": ""
    },
    {
     "k": "jatekok",
-    "l": "Ismeretterjesztő játékok"
+    "l": "Ismeretterjesztő játékok",
+    "h": ""
    },
    {
     "k": "webgyogyszeresz",
-    "l": "Web gyógyszerész"
+    "l": "Web gyógyszerész",
+    "h": ""
    },
    {
     "k": "nyitvatartas",
-    "l": "Nyitvatartás"
+    "l": "Nyitvatartás",
+    "h": ""
    },
    {
     "k": "terkep",
-    "l": "Térkép"
+    "l": "Térkép",
+    "h": ""
    },
    {
     "k": "kapcsolat",
-    "l": "Kapcsolat"
+    "l": "Kapcsolat",
+    "h": ""
    }
   ],
   "fooldal": {
@@ -1341,13 +1349,11 @@ window.GY_CONTENT = {
     "kapcsolat",
     "gy-ad-szekcio"
    ],
-   "hidden": [
-    "gy-ad-szekcio"
-   ]
+   "hidden": []
   }
  },
  "ai": {
-  "enabled": false,
+  "enabled": true,
   "url": "",
   "welcome": "",
   "extra": "",
@@ -1432,5 +1438,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1797162389216
+ "rev": 1797162526560
 };
