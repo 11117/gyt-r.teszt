@@ -277,6 +277,8 @@
     }
   }
 
+  var _up0 = updatePhone; updatePhone = function () { _up0(); try { aiPhoneSync(); } catch (e) {} };
+
   /* ---------- jogi oldalak (impresszum, adatkezelés) ---------- */
   var LEGAL_CSS = '#gy-legal h2{margin:26px 0 14px}#gy-legal h2:first-child{margin-top:0}' +
     '#gy-legal[data-legal="adatkezeles"] h2{margin:28px 0 12px;border-bottom:2px solid #edf1f4;padding-bottom:8px}' +
@@ -339,6 +341,16 @@
   /* ---------- hírek (főoldali hírablak) ---------- */
   var MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
   function huDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? m[1] + '. ' + MONTHS[+m[2] - 1] + ' ' + m[3] + '.' : ''; }
+  function fbEmbedHtml(u) {   // Facebook-poszt beágyazása a kép helyén (csak facebook.com / fb.watch; a külső tartalmak engedélyezése után tölt be)
+    if (typeof u !== 'string' || !/^https:\/\/(www\.|m\.|web\.)?(facebook\.com|fb\.watch)\/[^\s"'<>]{3,400}$/.test(u)) return '';
+    var vid = /\/(videos|reel|watch)\b|fb\.watch/.test(u), src = 'https://www.facebook.com/plugins/' + (vid ? 'video' : 'post') + '.php?href=' + encodeURIComponent(u) + '&show_text=true&width=500';
+    return '<div class="ext-embed news-fb" style="text-align:center;padding:12px 8px"><div class="ext-placeholder" style="background:#f3f6f4;border-radius:12px;padding:18px;color:#334155"><p style="margin:0 0 10px">A Facebook-bejegyzés megjelenítéséhez engedélyezze a külső tartalmakat.</p><button type="button" class="print-btn" onclick="window.enableExternalContent&amp;&amp;window.enableExternalContent()">Külső tartalmak engedélyezése</button> <a href="' + esc(u) + '" target="_blank" rel="noopener" style="margin-left:8px">Megnyitás a Facebookon</a></div><iframe class="ext-iframe" data-src="' + esc(src) + '" title="Facebook-bejegyzés" style="display:none;border:0;width:100%;max-width:500px;height:' + (vid ? '320' : '600') + 'px" scrolling="no" loading="lazy" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe></div>';
+  }
+  function extNow() {
+    var ok = false; try { var d = JSON.parse(localStorage.getItem('gyogyszertar_cookie_v3') || 'null'); ok = !!(d && d.external && d.ts && Date.now() - d.ts <= 365 * 864e5); } catch (e) {}
+    Array.prototype.forEach.call(D.querySelectorAll('.news-fb'), function (w) { var f = w.querySelector('iframe'), p = w.querySelector('.ext-placeholder'); if (!f || !ok) return; if (!f.getAttribute('src')) f.setAttribute('src', f.dataset.src); f.style.display = ''; if (p) p.style.display = 'none'; });
+  }
+  W.addEventListener('cookieConsentDecided', extNow);
   function renderNews() {
     var host = D.getElementById('gy-news');
     if (!host || !Array.isArray(C.hirek)) return;
@@ -349,7 +361,7 @@
     items.forEach(function (h) {
       var html = '<div class="news-card">';
       if (h.date) html += '<div class="news-date">' + esc(huDate(h.date)) + '</div>';
-      (Array.isArray(h.images) ? h.images : []).slice(0, 10).forEach(function (p, ix) {
+      var fb = fbEmbedHtml(h.fbEmbed); if (fb) html += fb; else (Array.isArray(h.images) ? h.images : []).slice(0, 10).forEach(function (p, ix) {
         var sz = clampSize(Array.isArray(h.sizes) ? h.sizes[ix] : 100);
         if (typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p)) html += '<img src="' + esc(p) + (C.rev ? '?v=' + esc(C.rev) : '') + '" class="news-img" alt="" loading="lazy"' + (sz < 100 ? ' style="width:' + sz + '%;display:block;margin:0 auto 8px"' : '') + '>';
       });
@@ -382,6 +394,12 @@
   /* ---------- süti-tájékoztató verziószáma ---------- */
   var ver = parseInt(C.cookieVersion, 10);
   W.GY_COOKIE_VER = (ver > 0 && ver < 100000) ? ver : 1;
+  try { var sc = JSON.parse(localStorage.getItem('gyogyszertar_cookie_v3') || 'null');           // ha egy másik oldal már újabb verziószámmal mentett választ (pl. gyorsítótárazott régi tartalom), nem kérdezünk újra
+    if (sc && sc.ver > W.GY_COOKIE_VER && sc.ver < 100000 && sc.ts && Date.now() - sc.ts <= 365 * 864e5) W.GY_COOKIE_VER = sc.ver; } catch (e) {}
+  (function () {                                                                                 // a kártyák betöltés előtt rejtve, hogy ne villanjon fel a régi sorrend
+    var s = D.createElement('style'); s.textContent = 'html:not(.gy-ready) #game-grid,html:not(.gy-ready) #web-grid{visibility:hidden}'; (D.head || D.documentElement).appendChild(s);
+    setTimeout(function () { D.documentElement.classList.add('gy-ready'); }, 2500);
+  })();
 
   /* ---------- szerkeszthető főoldali szövegek (data-gy) ---------- */
   function fmtText(v) { return esc(v).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
@@ -422,7 +440,7 @@
     if (!(days >= 0 && days < 3)) return false;
     try { return localStorage.getItem('gy_hir_lattam') !== newsKey(h); } catch (e) { return true; }
   }
-  function newsSeen() { var h = newestNews(); if (h) try { localStorage.setItem('gy_hir_lattam', newsKey(h)); } catch (e) {} }
+  function newsSeen() { var h = newestNews(); if (h) try { localStorage.setItem('gy_hir_lattam', newsKey(h)); } catch (e) {} try { appBadge(0); } catch (e) {} }
   var SOONCSS = '.dot.dot-soon{background:#ffb74d!important;box-shadow:0 0 0 4px rgba(255,183,77,.35)!important}.qp-soon{color:#f08c00;font-weight:800}.qp-sub.is-soon{color:#b86e00}.qp-sub.is-soon b{color:#e68a00;font-size:1.08em}.dot.dot-exc{background:#ab47bc!important;box-shadow:0 0 0 4px rgba(171,71,188,.3)!important}.qp-exc{color:#9c27b0;font-weight:800}.qp-sub.is-exc{color:#7b1fa2}.qp-sub.is-exc b{color:#9c27b0;font-size:1.05em}.rk-box{margin:12px 0 0;padding:10px 14px;background:#f8eefb;border:1px solid #dcb7e8;border-left:5px solid #ab47bc;border-radius:12px;color:#6a1b82;font-size:.92rem;text-align:left}.rk-box b{color:#8e24aa}';
   var PULSE = '#emergency-icon,#menu-emergency-icon{animation:gyBang 1.3s ease-in-out infinite!important}@keyframes gyBang{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.75}}.gy-uj{display:inline-block;background:#e53935;color:#fff;font-weight:800;font-size:.7rem;line-height:1;letter-spacing:.02em;padding:4px 8px;border-radius:999px;vertical-align:middle;box-shadow:0 0 0 3px rgba(229,57,53,.25)}';
 
@@ -492,9 +510,9 @@
         if (!it || !/^[a-z0-9-]{1,40}$/.test(String(it.id || ''))) return;
         var el = cont.querySelector('[data-card="' + it.id + '"]');
         if (it.hidden) { if (el) el.parentNode.removeChild(el); return; }
-        if (!el) { if (!it.custom) return; el = buildCard(g[0], it); }
+        if (!el) { if (it.ad) { el = buildAdCard(it.title); if (!el) return; } else { if (!it.custom) return; el = buildCard(g[0], it); } }
         else {
-          setText(el.querySelector('h2'), it.title, 80); setText(el.querySelector('p'), it.desc, 400);
+          if (it.ad) { var hd = el.querySelector('.gy-ac-head'); if (hd && it.title) hd.textContent = str(it.title, '', 80); } else setText(el.querySelector('h2'), it.title, 80); setText(el.querySelector('p'), it.desc, 400);
           var cta = el.querySelector('.arrow, .card-link'); if (cta && !cta.querySelector('#spin-card-label')) { setText(cta, it.cta, 80); if (cta.tagName === 'A' && okHref(it.href)) cta.href = it.href; }
           if (Array.isArray(it.blocks)) fillBlocks(el, it.blocks.filter(function (b) { return b && (str(b.title, '', 100) || (Array.isArray(b.lines) && b.lines.length)); }));
         }
@@ -549,6 +567,159 @@
     p.classList.remove('is-open'); if (b) b.setAttribute('aria-expanded', 'false');
   });
   D.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; var p = D.getElementById('quick-phone-panel'), b = D.getElementById('quick-phone-button'); if (p && p.classList.contains('is-open')) { p.classList.remove('is-open'); if (b) b.setAttribute('aria-expanded', 'false'); } });
+  /* ---------- telepített alkalmazás (PWA) ikon-jelvénye: új, még nem látott hír esetén „1”; ?badgetest a címben: próbagomb (minden kattintás +1 jelvény és értesítés) ---------- */
+  function appBadge(n) { try { if (!navigator.setAppBadge) return; if (n > 0) navigator.setAppBadge(n); else if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) {} }
+  W.gyAppBadge = appBadge;
+  function badgeInit() {
+    try { appBadge(newsAlert() ? 1 : 0); } catch (e) {}
+    if (!/[?&]badgetest/.test(W.location.search)) return;
+    var n = 0, b = D.createElement('button'); b.type = 'button'; b.textContent = 'Értesítés-próba (+1)';
+    b.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99998;padding:12px 16px;border:0;border-radius:999px;background:#1b4d3e;color:#fff;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3)';
+    b.addEventListener('click', function () {
+      n++; appBadge(n);
+      try { if (W.Notification) { var go = function () { if (navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(function (r) { r.showNotification('Gondviselés Gyógyszertár', { body: 'Új értesítés (' + n + ')', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'gy-teszt-' + n }); }); };
+        if (Notification.permission === 'granted') go(); else if (Notification.permission !== 'denied') Notification.requestPermission().then(function (p) { if (p === 'granted') go(); }); } } catch (e) {}
+    });
+    D.body.appendChild(b);
+  }
+  /* ---------- hirdetési panel kártyaként (játékok, web gyógyszerész, főoldal): enyhén sötétebb háttér ---------- */
+  var ADCSS = '.gy-adcard{background:#e4e9e6!important;border:1px solid #cfd8d2!important;text-align:left}.gy-adcard .gy-ac-head{display:block;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#4a5560;margin:0 0 8px}.gy-ac-stage{position:relative;width:100%;padding-top:41.6667%;background:#d5dcd8;border-radius:10px;overflow:hidden}.gy-ac-slide{position:absolute;inset:0;display:block;opacity:0;transition:opacity .5s ease;pointer-events:none}.gy-ac-slide.on{opacity:1;pointer-events:auto}.gy-ac-slide img{width:100%;height:100%;object-fit:cover;display:block}.gy-ac-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}.gy-ac-dots:empty{display:none}.gy-ac-dots button{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:#9fb0a6;cursor:pointer}.gy-ac-dots button.on{background:#2E7D32;width:20px;border-radius:5px}.gy-adsec{padding:24px 16px}.gy-adsec .gy-adcard{max-width:560px;margin:0 auto}';
+  function adListNow() {
+    var l = (W.GY && GY.ads) ? GY.ads() : null; if (!Array.isArray(l)) return [];
+    var d = new Date(), t = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    return l.filter(function (a) { return a.src && !(a.from && t < a.from) && !(a.to && t > a.to); });
+  }
+  function buildAdCard(title) {
+    var items = adListNow(); if (!items.length) return null;
+    if (!D.getElementById('gy-adcard-css')) { var st = D.createElement('style'); st.id = 'gy-adcard-css'; st.textContent = ADCSS; D.head.appendChild(st); }
+    var el = D.createElement('div'); el.className = 'card gy-adcard'; el.setAttribute('data-card', 'hirdetes-panel');
+    var h = D.createElement('span'); h.className = 'gy-ac-head'; h.textContent = str(title, 'Hirdetés – figyelmébe ajánljuk:', 80); el.appendChild(h);
+    var stage = D.createElement('div'), dots = D.createElement('div'); stage.className = 'gy-ac-stage'; dots.className = 'gy-ac-dots';
+    var slides = items.map(function (a, i) {
+      var link = a.href && okHref(a.href), s = D.createElement(link ? 'a' : 'div'); s.className = 'gy-ac-slide' + (i ? '' : ' on');
+      if (link) { s.href = a.href; if (a.newTab || (/^https?:\/\//i.test(a.href) && a.href.indexOf(W.location.origin) !== 0)) { s.target = '_blank'; s.rel = 'noopener'; } }
+      var im = D.createElement('img'); im.src = a.src; im.alt = a.alt || 'Figyelmébe ajánljuk'; im.loading = 'lazy'; s.appendChild(im); stage.appendChild(s); return s;
+    });
+    el.appendChild(stage); el.appendChild(dots);
+    var cur = 0, tm = null;
+    function show(i) { cur = (i + slides.length) % slides.length; slides.forEach(function (s, k) { s.classList.toggle('on', k === cur); }); Array.prototype.forEach.call(dots.children, function (b, k) { b.classList.toggle('on', k === cur); }); }
+    if (slides.length > 1) {
+      slides.forEach(function (_, i) { var b = D.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '. ajánló'); if (!i) b.className = 'on'; b.addEventListener('click', function () { show(i); }); dots.appendChild(b); });
+      tm = setInterval(function () { if (!D.hidden) show(cur + 1); }, 4500);
+    }
+    return el;
+  }
+  /* ---------- menü (fejléc fülei) és főoldali panelek sorrendje ---------- */
+  var NAVKEY = [['news-menu-btn', 'hirek'], ['#akciok-szekcio', 'akciok'], ['#szolgaltatasok', 'szolgaltatasok'], ['#jatekok', 'jatekok'], ['web-gyogyszeresz.html', 'webgyogyszeresz'], ['#nyitvatartas', 'nyitvatartas'], ['#terkep-szekcio', 'terkep'], ['#kapcsolat', 'kapcsolat']];
+  function navKeyOf(li) {
+    var a = li.querySelector('a'); if (!a) return '';
+    if (a.id === 'news-menu-btn' || a.hasAttribute('data-news')) return 'hirek';
+    var h = a.getAttribute('href') || '';
+    for (var i = 1; i < NAVKEY.length; i++) if (h.indexOf(NAVKEY[i][0]) !== -1) return NAVKEY[i][1];
+    return '';
+  }
+  function applyMenu() {
+    var M = C.menu; if (!M || typeof M !== 'object') return;
+    var ul = D.querySelector('ul.nav-links');
+    if (ul && Array.isArray(M.nav)) {
+      var byKey = {}, fixed = [];
+      Array.prototype.forEach.call(ul.children, function (li) { var k = navKeyOf(li); if (k) byKey[k] = li; else fixed.push(li); });
+      var onIndex = /(^|\/)(index\.html)?$/.test(W.location.pathname);
+      M.nav.forEach(function (n) {
+        if (!n || typeof n !== 'object') return;
+        var li = byKey[n.k];
+        if (!li && /^n-[a-z0-9]{1,12}$/.test(String(n.k || '')) && okHref(n.h || '') && n.h) { li = D.createElement('li'); var na = D.createElement('a'); na.textContent = ' '; li.appendChild(na); }
+        if (!li) return;
+        var a = li.querySelector('a');
+        if (n.x) { li.style.display = 'none'; return; }
+        li.style.display = '';
+        if (n.l && a) { var tn = null; for (var c = 0; c < a.childNodes.length; c++) if (a.childNodes[c].nodeType === 3 && a.childNodes[c].nodeValue.trim()) { tn = a.childNodes[c]; break; } if (!tn) { tn = D.createTextNode(''); a.insertBefore(tn, a.firstChild); } tn.nodeValue = ' ' + str(n.l, '', 40) + ' '; }
+        if (n.h && okHref(n.h) && a && a.id !== 'news-menu-btn') { a.setAttribute('href', n.h); }
+        ul.insertBefore(li, fixed[0] || null);
+      });
+    }
+    var F = M.fooldal, view = D.getElementById('view-index'), ak = D.getElementById('akciok-szekcio');
+    if (F && Array.isArray(F.order) && ak && ak.parentNode) {
+      var host = ak.parentNode, anchor = ak.nextSibling, hidden = Array.isArray(F.hidden) ? F.hidden : [];
+      var ids = ['szolgaltatasok', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];
+      if (F.order.indexOf('gy-ad-szekcio') !== -1 && !D.getElementById('gy-ad-szekcio')) {
+        var card = buildAdCard(); if (card) { var sec = D.createElement('section'); sec.id = 'gy-ad-szekcio'; sec.className = 'gy-adsec'; sec.appendChild(card); host.insertBefore(sec, anchor); }
+      }
+      var ordered = F.order.filter(function (id) { return D.getElementById(id) && D.getElementById(id).parentNode === host; });
+      var prev = ak;
+      ordered.forEach(function (id) { var e = D.getElementById(id); host.insertBefore(e, prev.nextSibling); prev = e; });
+      ids.concat(['gy-ad-szekcio']).forEach(function (id) { var e = D.getElementById(id); if (e) e.style.display = hidden.indexOf(id) !== -1 ? 'none' : ''; });
+    }
+  }
+  /* ---------- AI asszisztens: betöltés, lebegő gomb váltakozása, panel-gomb, jogi szöveg ---------- */
+  var AICSS = '.quick-phone__button{position:relative}.quick-phone__button{overflow:hidden}.quick-phone__button svg{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .55s ease}.quick-phone__button .qp-fab-chat{opacity:0;transform:translateY(18px)}' +
+    '.qp-ai{margin-top:10px}.qp-ai-note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.72rem;font-weight:600;color:#8a949e;margin:0 0 5px}.qp-dot{width:7px;height:7px;border-radius:50%;background:#2ecc40;animation:qpDot 2s infinite}@keyframes qpDot{0%{box-shadow:0 0 0 0 rgba(46,204,64,.6)}70%{box-shadow:0 0 0 7px rgba(46,204,64,0)}100%{box-shadow:0 0 0 0 rgba(46,204,64,0)}}' +
+    '.qp-ai-btn{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #2E7D32;background:rgba(255,255,255,.55);color:#1b5e20;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;transition:all .15s}.qp-ai-btn:hover,.qp-ai-btn:active{background:#2E7D32;color:#fff}' +
+    '.quick-phone__panel.qp-closedmode .qp-call{display:none}.quick-phone__panel.qp-closedmode .qp-ai{margin-top:6px}.quick-phone__panel.qp-closedmode .qp-ai-btn{background:#2E7D32;color:#fff;border-color:#2E7D32;box-shadow:0 6px 16px rgba(46,125,50,.35)}@media (prefers-reduced-motion:reduce){.qp-dot{animation:none}}';
+  function aiOn() { return !!(C.ai && C.ai.enabled); }
+  function openAi() {
+    var go = function () { if (W.GYAI) W.GYAI.open(); };
+    if (W.GYAI) return go();
+    var s = D.getElementById('gy-ai-js');
+    if (!s) { s = D.createElement('script'); s.id = 'gy-ai-js'; s.src = 'ai-chat.js' + (C.rev ? '?v=' + encodeURIComponent(C.rev) : ''); D.head.appendChild(s); }
+    s.addEventListener('load', go);
+  }
+  function aiPhoneSync() { var p = D.getElementById('quick-phone-panel'), call = D.getElementById('qp-call'); if (p && call) p.classList.toggle('qp-closedmode', call.classList.contains('is-disabled')); }
+  function setupAi() {
+    if (!aiOn()) return;
+    var q = D.querySelector('.quick-phone'), p = D.getElementById('quick-phone-panel'), b = D.getElementById('quick-phone-button'); if (!q || !p || !b) return;
+    var st = D.createElement('style'); st.textContent = AICSS; D.head.appendChild(st);
+    if (!D.getElementById('qp-ai')) {
+      var w = D.createElement('div'); w.id = 'qp-ai'; w.className = 'qp-ai';
+      w.innerHTML = '<div class="qp-ai-note"><span class="qp-dot"></span>Mindig elérhető</div><button type="button" class="qp-ai-btn">Kérdezze AI asszisztensünket</button>';
+      p.appendChild(w); w.querySelector('button').addEventListener('click', openAi);
+    }
+    if (!b.querySelector('.qp-fab-chat')) b.insertAdjacentHTML('beforeend', '<svg class="qp-fab-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/></svg>');
+    q.addEventListener('click', function (e) { if (b.classList.contains('is-ai') && b.contains(e.target)) { e.stopPropagation(); e.preventDefault(); openAi(); } }, true);
+    function fabSwap(toAi) {     // az ikonok alulról felfelé csúszva, halványulva váltják egymást
+      var ph = b.querySelector('.ico-phone'), ch = b.querySelector('.qp-fab-chat'), from = toAi ? ph : ch, to = toAi ? ch : ph;
+      b.classList.toggle('is-ai', toAi); b.setAttribute('aria-label', toAi ? 'AI asszisztens megnyitása' : 'Telefonos elérhetőség megnyitása');
+      if (!from || !to) return;
+      from.style.transform = 'translateY(-18px)'; from.style.opacity = '0';
+      to.style.transition = 'none'; to.style.transform = 'translateY(18px)'; to.style.opacity = '0'; void to.offsetWidth;
+      to.style.transition = ''; to.style.transform = 'translateY(0)'; to.style.opacity = '1';
+    }
+    var reduce = false; try { reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    setInterval(function () {
+      var off = reduce || D.hidden || p.classList.contains('is-open') || (W.GYAI && W.GYAI.isOpen) || !isOpen();
+      if (off) { if (b.classList.contains('is-ai')) fabSwap(false); return; }
+      fabSwap(!b.classList.contains('is-ai'));
+    }, 2500);
+    aiPhoneSync();
+  }
+  function ensureAiLegal() {
+    if (!aiOn()) return;
+    var el = D.getElementById('gy-legal'); if (!el || el.getAttribute('data-legal') !== 'adatkezeles' || D.getElementById('ai-asszisztens')) return;
+    var h2s = el.querySelectorAll('h2'), mod = null, k;
+    for (k = h2s.length - 1; k >= 0; k--) if (/módosítása/i.test(h2s[k].textContent)) { mod = h2s[k]; break; }
+    var num = mod ? (parseInt(mod.textContent, 10) || h2s.length) : h2s.length + 1;
+    var sec = D.createElement('div');
+    sec.innerHTML = '<h2 id="ai-asszisztens">' + num + '. AI asszisztens (mesterséges intelligenciával működő virtuális chat)</h2>' +
+      '<p><strong>Mire szolgál?</strong> A weboldalon elérhető „AI asszisztens” <strong>mesterséges intelligencián (nyelvi modellen)</strong> alapuló chat, amely a weboldal nyilvános tartalma alapján tájékoztat (pl. nyitvatartás, elérhetőségek, szolgáltatások, hírek, dokumentumok, a weboldal használata). <strong>Nem ember válaszol</strong>: a válaszok automatikusan készülnek, hibásak vagy pontatlanok lehetnek, ezért kizárólag tájékoztató jellegűek. Az asszisztens <strong>nem ad orvosi vagy gyógyszerészi tanácsot, diagnózist, adagolási vagy gyógyszerajánlást</strong>, és nem hoz Önre nézve joghatással járó, kizárólag automatizált döntést (GDPR 22. cikk). Egészségügyi kérdésével forduljon kezelőorvosához vagy gyógyszerészeinkhez. A chat felületén jelezzük, hogy Ön mesterséges intelligenciával kommunikál ((EU) 2024/1689 rendelet 50. cikk).</p>' +
+      '<p><strong>Kezelt adatok.</strong> Az asszisztens használatakor feldolgozásra kerül: (i) az Ön által beírt üzenet szövege; (ii) a beszélgetés utolsó legfeljebb 12 üzenete (a válasz összefüggéséhez); (iii) az aktuális időpont és a weboldal nyilvános tartalmából a kérdéshez kikeresett szövegrészek; (iv) technikai adatok (különösen IP-cím, böngésző-azonosító), amelyek a kapcsolatfelvétellel szükségszerűen eljutnak a szolgáltatókhoz. <strong>Kérjük, ne írjon be személyes adatot (név, TAJ-szám, telefonszám, e-mail-cím, lakcím, bankkártyaszám) és egészségügyi adatot.</strong> A weboldal védelmi szűrőt alkalmaz: az ilyen jellegű üzenetet a böngésző nem küldi el a szolgáltatóknak, hanem figyelmeztet. A szűrő automatikus és nem tökéletes, ezért a figyelmes használat az Ön felelőssége is.</p>' +
+      '<p><strong>Jogalap.</strong> GDPR 6. cikk (1) bekezdés a) pont – az Ön hozzájárulása, amelyet az asszisztens első használata előtt megjelenő tájékoztató elfogadásával ad meg; a hozzájárulás hiányában a chat nem küld adatot a szolgáltatóknak. A köztes szolgáltatás visszaélés elleni védelméhez (üzenetszám-korlátozás, a szolgáltatás biztonsága) szükséges technikai adatkezelés jogalapja a GDPR 6. cikk (1) bekezdés f) pontja (jogos érdek). Az asszisztens használata nem függ a sütibanneren adott döntéstől, a külső tartalmak és a statisztika beállítását nem érinti.</p>' +
+      '<p><strong>A hozzájárulás visszavonása.</strong> Bármikor, indoklás nélkül: a chat használatának abbahagyásával, a beszélgetések törlésével (a chat „Beszélgetések” menüjében egyenként vagy egyszerre), illetve a böngésző helyi adatainak törlésével (ekkor az elfogadás ténye is törlődik, és a tájékoztató újra megjelenik). A visszavonás nem érinti a visszavonás előtti adatkezelés jogszerűségét (GDPR 7. cikk (3) bekezdés).</p>' +
+      '<p><strong>Címzettek.</strong> <em>Cloudflare, Inc.</em> (Cloudflare Workers) – a böngésző és a nyelvi modell között közvetít, az üzenetet továbbítja; az adatkezelő az üzeneteket nem naplózza és nem tárolja. <em>Google Ireland Limited / Google LLC</em> (Gemini API) – a nyelvi modell működtetője, a válasz előállítása. A Google a Gemini API használatára vonatkozó saját feltételei szerint járhat el (<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">ai.google.dev/gemini-api/terms</a>), a Cloudflare adatkezeléséről a <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare adatvédelmi tájékoztatója</a> ad felvilágosítást. Az API-kulcs a weboldalon vagy a böngészőben nincs jelen, azt az adatkezelő a Cloudflare titkos tárolójában őrzi.</p>' +
+      '<p><strong>Harmadik országba történő továbbítás.</strong> A Cloudflare, Inc. és a Google LLC az Amerikai Egyesült Államokban székhellyel rendelkező vállalatok, ezért az adatok az Európai Gazdasági Térségen kívülre is eljuthatnak. Az adattovábbítás jogalapja az EU–USA adatvédelmi keretrendszerről szóló, 2023. július 10-i megfelelőségi határozat, amennyiben az adott szolgáltató a keretrendszer résztvevője; ennek hiányában az általános szerződési feltételek (GDPR V. fejezet).</p>' +
+      '<p><strong>Megőrzés.</strong> Az adatkezelő szerveroldali beszélgetés-naplót nem vezet, profilt nem készít, az üzeneteket reklám- vagy marketingcélra nem használja. A beszélgetések kizárólag az Ön eszközén, a böngésző helyi tárolójában (<code>gy_ai_chat</code> elem, legfeljebb 40 beszélgetés) maradnak, amíg Ön törli azokat. A szolgáltatók (Cloudflare, Google) a saját szabályzataik szerint, rövid ideig naplózhatnak. Az asszisztens hagyományos sütit nem használ.</p>' +
+      '<p><strong>Gyermekek.</strong> Az asszisztens használatát 16 év alatti személynek szülői, gondviselői felügyelet nélkül nem javasoljuk.</p>' +
+      '<p><strong>Az Ön jogai.</strong> Az „Az Ön jogai” pontban felsorolt jogok (tájékoztatás, hozzáférés, helyesbítés, törlés, korlátozás, tiltakozás, adathordozhatóság, a hozzájárulás visszavonása, panasz a NAIH-nál, bírósági jogorvoslat) az asszisztens használatára is vonatkoznak. Mivel a beszélgetések az Ön eszközén vannak, azok törlését Ön maga azonnal elvégezheti a chatben.</p>';
+    if (mod) mod.parentNode.insertBefore(sec, mod); else el.appendChild(sec);
+    while (sec.firstChild) { sec.parentNode.insertBefore(sec.firstChild, sec); } sec.parentNode.removeChild(sec);
+    if (mod) mod.textContent = mod.textContent.replace(/^\s*\d+\./, (num + 1) + '.');
+    Array.prototype.forEach.call(el.querySelectorAll('table'), function (t) {
+      var th = t.querySelector('th'), h = th ? th.textContent.trim() : '';
+      if (h === 'Funkció') t.insertAdjacentHTML('beforeend', '<tr><td>AI asszisztens (virtuális chat)</td><td>A beszélgetések (kérdések és válaszok), valamint az AI-tájékoztató elfogadásának ténye és időpontja; csak az Ön kérésére, a chat használatakor jön létre; egyenként vagy egyszerre törölhető</td><td>localStorage (<code>gy_ai_chat</code>)</td></tr>');
+      if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Cloudflare, Inc. (Cloudflare Workers)</td><td>Adatfeldolgozó – az AI asszisztens kéréseinek továbbítása (csak a chat használatakor, hozzájárulással)</td><td>A beírt üzenet, a beszélgetés utolsó üzenetei, technikai adatok (IP-cím); az adatkezelő üzenetet nem tárol</td></tr><tr><td>Google Ireland Limited / Google LLC (Gemini API)</td><td>Adatfeldolgozó/szolgáltató – a nyelvi modell működtetése, a válasz előállítása (csak a chat használatakor, hozzájárulással)</td><td>Ugyanezek; a feldolgozás a Google feltételei szerint történik (AI asszisztens pont)</td></tr>');
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('h2'), function (h) { if (/Külső tartalmak/.test(h.textContent)) { var u = h.nextElementSibling; while (u && u.tagName !== 'UL' && u.tagName !== 'H2') u = u.nextElementSibling; if (u && u.tagName === 'UL') u.insertAdjacentHTML('beforeend', '<li><strong>AI asszisztens</strong> (Cloudflare Workers, Google Gemini) – csak a chat használatakor, a chat tájékoztatójának elfogadása után; részletek: <a href="#ai-asszisztens">AI asszisztens</a> pont.</li>'); } });
+    if (W.location.hash === '#ai-asszisztens') { var tg = D.getElementById('ai-asszisztens'); if (tg && tg.scrollIntoView) setTimeout(function () { tg.scrollIntoView(); }, 50); }
+  }
   window.gyPrintFile = function (url) {              // fájl nyomtatása: PDF/kép/szöveg rejtett keretből; mobilon és más típusnál megnyitás új lapon
     var ext = String(url).split('?')[0].split('.').pop().toLowerCase(), mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (mob || !/^(pdf|png|jpe?g|gif|webp|svg|txt)$/.test(ext)) { window.open(url, '_blank', 'noopener'); return; }
@@ -635,7 +806,11 @@
   function init() {
     try { applyTexts(); } catch (e) {}
     try { applyCards(); } catch (e) {}
+    D.documentElement.classList.add('gy-ready');
     try { footerCredit(); } catch (e) {}
+    try { applyMenu(); } catch (e) {}
+    try { badgeInit(); } catch (e) {}
+    try { setupAi(); } catch (e) {}
     try { ['emergency-icon', 'menu-emergency-icon'].forEach(function (id) { var b = D.getElementById(id); if (b) { b.innerHTML = '<span class="gy-uj">Új!</span>'; b.setAttribute('title', 'Új hír!'); } }); } catch (e) {}
     try { applyDocs(); } catch (e) {}
     try { applyIcons(); } catch (e) {}
@@ -643,8 +818,9 @@
     try { wireReviews(); } catch (e) {}
     try { if (location.hash === '#hirek') setTimeout(function () { var nb = D.getElementById('news-menu-btn'); if (location.hash === '#hirek' && nb) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} nb.click(); } }, 400); } catch (e) {}
     try { renderLegal(); } catch (e) {}
+    try { ensureAiLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
-    try { renderNews(); } catch (e) {}
+    try { renderNews(); extNow(); } catch (e) {}
     try { renderHoursTable(); } catch (e) {}
     try { replaceTexts(D.body); } catch (e) {}
     try { updatePhone(); updateStatus(); } catch (e) {}
