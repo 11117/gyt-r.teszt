@@ -1000,7 +1000,7 @@ window.GY_CONTENT = {
    "fbUrl": "https://www.facebook.com/share/p/1DwvkTBsMF/",
    "fbLabel": "",
    "fbHide": false,
-   "fbEmbed": ""
+   "fbEmbed": "https://www.facebook.com/gondviselesgyogyszertar/posts/pfbid0dBbW4YhCCttUh1xwt8WXvZxe2WQY7NJUrCdhGZrAFPs9KPEbg4bXrobBbeJvY8dal"
   }
  ],
  "rendkivuli": [],
@@ -1441,5 +1441,5 @@ window.GY_CONTENT = {
    "apiKey": "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o"
   }
  },
- "rev": 1797163719180
+ "rev": 1797277336709
 };
