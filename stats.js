@@ -34,7 +34,7 @@
     'adatkezeles.html': 'adatkezeles', 'impresszum.html': 'impresszum'
   };
   var VIEWS = { 'jatekok': 1, 'egeszsegugyi-kviz': 1, 'napi-kihivas': 1, 'gyogynoveny-teszt': 1 };
-  var EVENTS = { game_start: 1, game_over: 1, quiz_start: 1, phone_open: 1, news_open: 1, install_click: 1 };
+  var EVENTS = { game_start: 1, game_over: 1, quiz_start: 1, phone_open: 1, news_open: 1, install_click: 1, ai_chat_open: 1 };
   var SEARCH = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|startpage|yandex|seznam|qwant|brave)\./;
   var SOCIAL = /(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com|instagram\.com|t\.co|twitter\.com|x\.com|linkedin\.com|pinterest\.|youtube\.com|tiktok\.com|reddit\.com)$/;
 
