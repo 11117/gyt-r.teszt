@@ -641,7 +641,7 @@
     var F = M.fooldal, view = D.getElementById('view-index'), ak = D.getElementById('akciok-szekcio');
     if (F && Array.isArray(F.order) && ak && ak.parentNode) {
       var host = ak.parentNode, anchor = ak.nextSibling, hidden = Array.isArray(F.hidden) ? F.hidden : [];
-      var ids = ['szolgaltatasok', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];
+      var ids = ['szolgaltatasok', 'nyitvatartas', 'terkep-szekcio', 'hirlevel', 'kapcsolat'];
       if (F.order.indexOf('gy-ad-szekcio') !== -1 && !D.getElementById('gy-ad-szekcio')) {
         var card = buildAdCard(); if (card) { var sec = D.createElement('section'); sec.id = 'gy-ad-szekcio'; sec.className = 'gy-adsec'; sec.appendChild(card); host.insertBefore(sec, anchor); }
       }
@@ -671,10 +671,11 @@
     var st = D.createElement('style'); st.textContent = AICSS; D.head.appendChild(st);
     if (!D.getElementById('qp-ai')) {
       var w = D.createElement('div'); w.id = 'qp-ai'; w.className = 'qp-ai';
-      w.innerHTML = '<div class="qp-ai-note"><span class="qp-dot"></span>Mindig elérhető</div><button type="button" class="qp-ai-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/></svg><span>Kérdezze AI asszisztensünket</span></button>';
+      w.innerHTML = '<div class="qp-ai-note"><span class="qp-dot"></span>Mindig elérhető</div><button type="button" class="qp-ai-btn"><svg class="qp-ai-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4c5.5 0 9.9 3.7 9.9 8.3s-4.4 8.3-9.9 8.3c-.9 0-1.8-.1-2.7-.3L4.9 21l1-3.7C3.8 15.8 2.1 13.4 2.1 10.7 2.1 6.1 6.5 2.4 12 2.4z" fill="#fff" mask="url(#qpAiMask)"/></svg><span>Kérdezze AI asszisztensünket</span></button>';
       p.appendChild(w); w.querySelector('button').addEventListener('click', openAi);
     }
-    if (!b.querySelector('.qp-fab-chat')) b.insertAdjacentHTML('beforeend', '<svg class="qp-fab-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-5.5A8 8 0 1 1 21 12z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/></svg>');
+    if (!b.querySelector('.qp-fab-chat')) b.insertAdjacentHTML('beforeend', '<svg class="qp-fab-chat" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4c5.5 0 9.9 3.7 9.9 8.3s-4.4 8.3-9.9 8.3c-.9 0-1.8-.1-2.7-.3L4.9 21l1-3.7C3.8 15.8 2.1 13.4 2.1 10.7 2.1 6.1 6.5 2.4 12 2.4z" fill="#fff" mask="url(#qpAiMask)"/></svg>');
+    if (!D.getElementById('qp-ai-mask')) { var mk = D.createElement('div'); mk.id = 'qp-ai-mask'; mk.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><mask id="qpAiMask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M7.5 14.3L10.5 7l3 7.3M8.8 11.9h3.4" stroke="#000" stroke-width="1.7" fill="none" stroke-linejoin="miter"/><path d="M16.3 7.1v7.2" stroke="#000" stroke-width="1.7" fill="none"/></mask></defs></svg>'; D.body.appendChild(mk); }
     q.addEventListener('click', function (e) { if (b.classList.contains('is-ai') && b.contains(e.target)) { e.stopPropagation(); e.preventDefault(); openAi(); } }, true);
     function fabSwap(toAi) {     // az ikonok alulról felfelé csúszva, halványulva váltják egymást
       var ph = b.querySelector('.ico-phone'), ch = b.querySelector('.qp-fab-chat'), from = toAi ? ph : ch, to = toAi ? ch : ph;
@@ -720,6 +721,72 @@
     });
     Array.prototype.forEach.call(el.querySelectorAll('h2'), function (h) { if (/Külső tartalmak/.test(h.textContent)) { var u = h.nextElementSibling; while (u && u.tagName !== 'UL' && u.tagName !== 'H2') u = u.nextElementSibling; if (u && u.tagName === 'UL') u.insertAdjacentHTML('beforeend', '<li><strong>AI asszisztens</strong> (Cloudflare Workers, Google Gemini) – csak a chat használatakor, a chat tájékoztatójának elfogadása után; részletek: <a href="#ai-asszisztens">AI asszisztens</a> pont.</li>'); } });
     if (W.location.hash === '#ai-asszisztens') { var tg = D.getElementById('ai-asszisztens'); if (tg && tg.scrollIntoView) setTimeout(function () { tg.scrollIntoView(); }, 50); }
+  }
+  /* ---------- hírlevél-feliratkozás (Firestore REST: csak létrehozás és törlés; süti/helyi tárolás nélkül) ---------- */
+  var NLCSS = '.gy-nl{padding:56px 16px}.gy-nl .nl-card{max-width:760px;margin:0 auto;background:#fff;border-radius:26px;padding:34px 30px;box-shadow:0 18px 50px rgba(20,60,40,.12);border:1px solid #e3ebe5;position:relative;overflow:hidden}.gy-nl .nl-card:before{content:"";position:absolute;right:-70px;top:-70px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(46,125,50,.16),rgba(46,125,50,0) 70%)}.gy-nl .nl-ico{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#2E7D32,#1f9d62);display:grid;place-items:center;margin-bottom:14px;box-shadow:0 8px 20px rgba(46,125,50,.3)}.gy-nl h2{margin:0 0 8px;font-size:1.7rem;color:#15384e}.gy-nl p.nl-t{margin:0 0 18px;color:#4a5560;line-height:1.55}.gy-nl form{position:relative}.gy-nl .nl-row{display:flex;gap:10px;flex-wrap:wrap}.gy-nl input[type=email]{flex:1;min-width:220px;padding:14px 18px;border-radius:999px;border:1.5px solid #d6e2d9;background:#f7faf8;font:inherit;font-size:1rem;color:#334155;outline:none}.gy-nl input[type=email]:focus{border-color:#2E7D32;box-shadow:0 0 0 3px rgba(46,125,50,.16);background:#fff}.gy-nl button.nl-go{padding:14px 26px;border:0;border-radius:999px;background:linear-gradient(135deg,#2E7D32,#1b5e20);color:#fff;font:inherit;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 20px rgba(46,125,50,.3);transition:transform .15s}.gy-nl button.nl-go:hover{transform:translateY(-1px)}.gy-nl button.nl-go:disabled{opacity:.6;cursor:default}.gy-nl label.nl-c{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.86rem;color:#5b6772;line-height:1.45;cursor:pointer}.gy-nl label.nl-c input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:#2E7D32}.gy-nl label.nl-c a{color:#1b5e20;font-weight:700}.gy-nl .nl-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}.gy-nl .nl-msg{margin-top:12px;font-weight:700;min-height:1.2em}.gy-nl .nl-msg.ok{color:#1b5e20}.gy-nl .nl-msg.er{color:#b3261e}.gy-nl .nl-sw{margin-top:16px;font-size:.85rem;color:#7a8791}.gy-nl .nl-sw a{color:#5f7d68;font-weight:700;cursor:pointer;text-decoration:underline}';
+  function nlOn() { var h = C.hirlevel; return !!(h && h.enabled && h.fb && h.fb.projectId && h.fb.apiKey); }
+  function buildNewsletter() {
+    if (!nlOn() || D.getElementById('hirlevel')) return;
+    var ak = D.getElementById('akciok-szekcio'), kap = D.getElementById('kapcsolat'); if (!ak || !ak.parentNode) return;
+    var H = C.hirlevel, st = D.createElement('style'); st.textContent = NLCSS; D.head.appendChild(st);
+    var sec = D.createElement('section'); sec.id = 'hirlevel'; sec.className = 'gy-nl';
+    var mode = /[?&]leiratkozas=1/.test(W.location.search) ? 'un' : 'sub';
+    sec.innerHTML = '<div class="nl-card"><div class="nl-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></div><h2></h2><p class="nl-t"></p>' +
+      '<form novalidate><div class="nl-row"><input type="email" name="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="E-mail-cím" aria-label="E-mail-cím" required><button class="nl-go" type="submit"></button></div><input class="nl-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<label class="nl-c"><input type="checkbox" name="c"><span></span></label><div class="nl-msg" role="status" aria-live="polite"></div></form><div class="nl-sw"></div></div>';
+    (kap && kap.parentNode === ak.parentNode ? ak.parentNode.insertBefore(sec, kap) : ak.parentNode.appendChild(sec));
+    var f = $q('form', sec), em = f.elements.email, msg = $q('.nl-msg', sec), go = $q('.nl-go', sec), tries = 0;
+    function paint() {
+      $q('h2', sec).textContent = mode === 'un' ? 'Leiratkozás a hírlevélről' : str(H.title, 'Hírlevél', 60);
+      $q('.nl-t', sec).textContent = mode === 'un' ? 'Adja meg a feliratkozáskor használt e-mail-címet, és töröljük a hírlevél-listánkról.' : str(H.text, '', 300);
+      go.textContent = mode === 'un' ? 'Leiratkozom' : 'Feliratkozom';
+      var lab = $q('label.nl-c', sec); lab.style.display = mode === 'un' ? 'none' : '';
+      $q('label.nl-c span', sec).innerHTML = ''; var sp = $q('label.nl-c span', sec); sp.appendChild(D.createTextNode(str(H.consent, 'Hozzájárulok a hírlevél küldéséhez.', 600) + ' ')); var a = D.createElement('a'); a.href = 'adatkezeles.html#hirlevel'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Adatkezelési tájékoztató'; sp.appendChild(a);
+      var sw = $q('.nl-sw', sec); sw.innerHTML = ''; var b = D.createElement('a'); b.textContent = mode === 'un' ? '← Vissza a feliratkozáshoz' : 'Már feliratkozott, és leiratkozna?'; b.addEventListener('click', function () { mode = mode === 'un' ? 'sub' : 'un'; msg.textContent = ''; paint(); }); sw.appendChild(b);
+    }
+    function say(t, ok) { msg.textContent = t; msg.className = 'nl-msg ' + (ok ? 'ok' : 'er'); }
+    function hash(t) { var enc = new TextEncoder().encode(t); if (W.crypto && W.crypto.subtle) return W.crypto.subtle.digest('SHA-256', enc).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }); return Promise.reject(new Error('nocrypto')); }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (f.elements.website.value) return;
+      var v = String(em.value || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || v.length > 120) return say('Kérjük, érvényes e-mail-címet adjon meg.', false);
+      if (mode === 'sub' && !f.elements.c.checked) return say('A feliratkozáshoz a hozzájárulás elfogadása szükséges.', false);
+      if (++tries > 6) return say('Túl sok próbálkozás. Kérjük, frissítse az oldalt, és próbálja újra.', false);
+      go.disabled = true; var base = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(H.fb.projectId) + '/databases/(default)/documents/subscribers';
+      hash(v).then(function (id) {
+        if (mode === 'un') return W.fetch(base + '/' + id + '?key=' + encodeURIComponent(H.fb.apiKey), { method: 'DELETE', cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { if (r.ok) { say('A leiratkozás megtörtént. Köszönjük, hogy eddig velünk volt! (Ha szerepelt a listánkon, a címet töröltük.)', true); em.value = ''; } else say('A leiratkozás most nem sikerült. Kérjük, írjon nekünk a kapcsolat szekcióban megadott e-mail-címre.', false); });
+        var body = { fields: { email: { stringValue: v }, ts: { timestampValue: new Date().toISOString() }, ver: { integerValue: String(parseInt(H.ver, 10) || 1) }, src: { stringValue: 'web' } } };
+        return W.fetch(base + '?documentId=' + id + '&key=' + encodeURIComponent(H.fb.apiKey), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { if (r.ok || r.status === 409) { say('Köszönjük! A feliratkozást rögzítettük. 💌', true); em.value = ''; f.elements.c.checked = false; } else say('A feliratkozás most nem sikerült. Kérjük, próbálja később.', false); });
+      }).catch(function () { say('A művelet most nem sikerült. Kérjük, próbálja később.', false); }).then(function () { go.disabled = false; });
+    });
+    paint();
+    if (mode === 'un') setTimeout(function () { try { sec.scrollIntoView({ behavior: 'smooth' }); } catch (e) {} }, 400);
+  }
+  function $q(s, r) { return (r || D).querySelector(s); }
+  function ensureNlLegal() {
+    if (!nlOn()) return;
+    var el = D.getElementById('gy-legal'); if (!el || el.getAttribute('data-legal') !== 'adatkezeles' || D.getElementById('hirlevel')) return;
+    var h2s = el.querySelectorAll('h2'), mod = null, k;
+    for (k = h2s.length - 1; k >= 0; k--) if (/módosítása/i.test(h2s[k].textContent)) { mod = h2s[k]; break; }
+    var num = mod ? (parseInt(mod.textContent, 10) || h2s.length) : h2s.length + 1;
+    var sec = D.createElement('div'); sec.innerHTML = '<h2 id="hirlevel">' + num + '. Hírlevél (feliratkozás, gazdasági reklám)</h2>' +
+      '<p><strong>Cél.</strong> A hírlevélre feliratkozók tájékoztatása a gyógyszertár akcióiról, szolgáltatásairól, híreiről és egészségügyi tájékoztató jellegű tartalmairól. A hírlevél <strong>gazdasági reklámot</strong> is tartalmazhat.</p>' +
+      '<p><strong>Kezelt adatok.</strong> A megadott e-mail-cím, a feliratkozás időpontja és a hozzájárulási nyilatkozat szövegének verziószáma. Más személyes adatot (pl. nevet) nem kérünk. A hírlevelekben <strong>nincs követőpixel és nyomkövető hivatkozás</strong>, IP-címet nem rögzítünk, a feliratkozás sütit és helyi tárolást nem használ.</p>' +
+      '<p><strong>Jogalap.</strong> GDPR 6. cikk (1) bekezdés a) pont – az Ön hozzájárulása, amelyet a feliratkozási űrlap jelölőnégyzetének bejelölésével és a „Feliratkozom” gomb megnyomásával ad meg; gazdasági reklám küldéséhez a gazdasági reklámtevékenység alapvető feltételeiről és egyes korlátairól szóló 2008. évi XLVIII. törvény (Grt.) 6. §-a szerinti előzetes, egyértelmű és kifejezett hozzájárulás. Hírlevelet kizárólag olyan személynek küldünk, aki feliratkozott.</p>' +
+      '<p><strong>A hozzájárulás visszavonása, leiratkozás.</strong> Bármikor, indoklás nélkül, ingyenesen: a weboldal Hírlevél paneljén a „Már feliratkozott, és leiratkozna?” hivatkozással, a hírlevél láblécében lévő leiratkozási hivatkozással, vagy e-mailben a Kapcsolat szekcióban megadott címen. Leiratkozáskor az e-mail-címet a hírlevél-listáról azonnal töröljük. A visszavonás nem érinti a visszavonás előtti adatkezelés jogszerűségét (GDPR 7. cikk (3) bekezdés).</p>' +
+      '<p><strong>Címzettek, adatfeldolgozók.</strong> <em>Google Ireland Limited / Google LLC</em> – a feliratkozói lista tárolása (Firebase / Cloud Firestore) és a hírlevelek kiküldése (Gmail / Google Workspace). Az adatokhoz az adatkezelő megbízott munkatársai férnek hozzá; a címeket más célra nem használjuk, harmadik félnek nem adjuk át.</p>' +
+      '<p><strong>Harmadik országba történő továbbítás.</strong> A Google LLC az Amerikai Egyesült Államokban székhellyel rendelkező vállalat; az adattovábbítás jogalapja az EU–USA adatvédelmi keretrendszer (2023. július 10-i megfelelőségi határozat), ennek hiányában általános szerződési feltételek (GDPR V. fejezet).</p>' +
+      '<p><strong>Megőrzés.</strong> A hozzájárulás visszavonásáig (leiratkozásig). A leiratkozás után a címet a listáról töröljük; a már kiküldött levelek példányai csak a hírlevél tartalmát és a címzetteket őrzik a küldő postafiókjában, és az idővel törlődnek.</p>' +
+      '<p><strong>Gyermekek.</strong> A feliratkozást 16 év alattiak csak szülői, gondviselői hozzájárulással tehetik meg.</p>' +
+      '<p><strong>Az Ön jogai.</strong> Az „Az Ön jogai” pontban felsorolt jogok (tájékoztatás, hozzáférés, helyesbítés, törlés, korlátozás, tiltakozás, adathordozhatóság, a hozzájárulás visszavonása, panasz a NAIH-nál, bírósági jogorvoslat) a hírlevél-adatkezelésre is vonatkoznak.</p>';
+    if (mod) mod.parentNode.insertBefore(sec, mod); else el.appendChild(sec);
+    while (sec.firstChild) { sec.parentNode.insertBefore(sec.firstChild, sec); } sec.parentNode.removeChild(sec);
+    if (mod) mod.textContent = mod.textContent.replace(/^\s*\d+\./, (num + 1) + '.');
+    Array.prototype.forEach.call(el.querySelectorAll('table'), function (t) {
+      var th = t.querySelector('th'), h = th ? th.textContent.trim() : '';
+      if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Google Ireland Limited / Google LLC (Firebase, Gmail)</td><td>Adatfeldolgozó – a hírlevél-feliratkozók e-mail-címének tárolása és a hírlevelek kiküldése (csak feliratkozás esetén)</td><td>E-mail-cím, feliratkozás időpontja, hozzájárulás-verzió</td></tr>');
+    });
+    if (W.location.hash === '#hirlevel') { var tg = D.getElementById('hirlevel'); if (tg && tg.scrollIntoView) setTimeout(function () { tg.scrollIntoView(); }, 50); }
   }
   window.gyPrintFile = function (url) {              // fájl nyomtatása: PDF/kép/szöveg rejtett keretből; mobilon és más típusnál megnyitás új lapon
     var ext = String(url).split('?')[0].split('.').pop().toLowerCase(), mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -809,6 +876,7 @@
     try { applyCards(); } catch (e) {}
     D.documentElement.classList.add('gy-ready');
     try { footerCredit(); } catch (e) {}
+    try { buildNewsletter(); } catch (e) {}
     try { applyMenu(); } catch (e) {}
     try { badgeInit(); } catch (e) {}
     try { setupAi(); } catch (e) {}
@@ -820,6 +888,7 @@
     try { if (location.hash === '#hirek') setTimeout(function () { var nb = D.getElementById('news-menu-btn'); if (location.hash === '#hirek' && nb) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} nb.click(); } }, 400); } catch (e) {}
     try { renderLegal(); } catch (e) {}
     try { ensureAiLegal(); } catch (e) {}
+    try { ensureNlLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
     try { renderNews(); extNow(); } catch (e) {}
     try { renderHoursTable(); } catch (e) {}
