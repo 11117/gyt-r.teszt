@@ -7,6 +7,7 @@
    A hozzájárulási döntést a meglévő sütikezelő tárolja; ez a szkript azt csak OLVASSA. */
 (function () {
   'use strict';
+  if (window.GY_PREVIEW) return;   // az admin előnézete nem számít látogatásnak
 
   /* A Google Apps Script webalkalmazás URL-je (telepítés után kell beírni, lásd: telepitesi-utmutato.md).
      Üresen a mérés semmit nem küld. */
@@ -55,12 +56,12 @@
   function consentOk() {
     try {
       var d = JSON.parse(W.localStorage.getItem(CONSENT_KEY));
-      return !!(d && d.stats === true && d.ts && (d.ver || 1) === (W.GY_COOKIE_VER || 1) && (Date.now() - d.ts) <= 365 * 24 * 3600 * 1000);
+      return !!(d && d.stats === true && d.ts && (d.ver || 1) >= (W.GY_COOKIE_VER || 1) && (Date.now() - d.ts) <= 365 * 24 * 3600 * 1000);
     } catch (e) { return false; }
   }
 
   function pageId() {
-    var f = (W.location.pathname.split('/').pop() || '').toLowerCase();
+    var f = (W.location.pathname.split('/').pop() || '').toLowerCase(); if (f && f.indexOf('.') < 0) f += '.html';
     if (f === '' || f === 'index.html' || f === 'index') {
       var h = (W.location.hash || '').replace('#', '');
       return Object.prototype.hasOwnProperty.call(VIEWS, h) ? h : 'fooldal';

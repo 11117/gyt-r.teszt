@@ -5,6 +5,11 @@ if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone===tr
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 var G='#2E7D32',G2='#4CAF50',isIndex=!!D.getElementById('view-index');
 if(!LS('gyFirstRun'))LS('gyFirstRun',new Date().toISOString());
+/* alkalmazás-érzet: oldalváltás-animáció, nincs húzás-frissítés/„gumi” görgetés, nincs szövegkijelölés a vezérlőkön, nyomásvisszajelzés */
+(function(){var s=D.createElement('style');s.textContent='@view-transition{navigation:auto}html{overscroll-behavior-y:none}'+
+'a,button,nav,[role=button],.card,.opt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img{-webkit-user-drag:none}'+
+'a:active,button:active,[role=button]:active,.card:active{transform:scale(.97);transition:transform .08s}'+
+'::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}';D.head.appendChild(s)})();
 
 /* ---------- stílus ---------- */
 var st=D.createElement('style');
@@ -148,7 +153,7 @@ function steps(){
   ['a[href="#szolgaltatasok"]','Szolgáltatások','Mit nyújt gyógyszertárunk, fizetési lehetőségek.'],
   ['#news-menu-btn','Híreink','Fontos hírek és közlemények.'],
   ['a[href="#jatekok"]','Ismeretterjesztő játékok','Egészségügyi kvíz, videójátékok, napi kihívás és színezők.'],
-  ['.nav-links a[href="web-gyogyszeresz.html"]','Web gyógyszerész','Panaszkereső, diétás és egészséges receptek, egészségügyi tudnivalók.'],
+  ['.nav-links a[href*="web-gyogyszeresz"]','Web gyógyszerész','Panaszkereső, diétás és egészséges receptek, egészségügyi tudnivalók.'],
   ['.nav-links a[href="#nyitvatartas"]','Nyitvatartás','Mikor várjuk Önt.'],
   ['.nav-links a[href="#terkep-szekcio"]','Térkép','Hol talál meg minket.'],
   ['.nav-links a[href="#kapcsolat"]','Kapcsolat','Telefon, e-mail és elérhetőségek.'],
@@ -215,7 +220,7 @@ function startTour(force){
  addEventListener('resize',place);
  show();
 }
-function consentOk(){try{var d=JSON.parse(localStorage.getItem('gyogyszertar_cookie_v3'));return!!(d&&d.ts&&(d.ver||1)===(window.GY_COOKIE_VER||1))}catch(e){return false}}
+function consentOk(){try{var d=JSON.parse(localStorage.getItem('gyogyszertar_cookie_v3'));return!!(d&&d.ts&&(d.ver||1)>=(window.GY_COOKIE_VER||1))}catch(e){return false}}
 function maybeStart(){if(LS('gyTourDone'))return;setTimeout(function(){startTour(false)},1200)}
 if(!isIndex){}else if(/[?&]tour=1/.test(location.search)){setTimeout(function(){startTour(true)},900)}
 else if(consentOk())maybeStart();else{addEventListener('cookieConsentDecided',maybeStart,{once:true});D.addEventListener('cookieConsentDecided',maybeStart,{once:true})}
