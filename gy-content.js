@@ -6,6 +6,15 @@
 (function () {
   'use strict';
   var W = window, D = document;
+  /* Tiszta URL-ek: a régi „.html” végű címek (pl. a nyomtatott QR-kódok) továbbra is működnek, de a böngésző címsorából eltűnik a kiterjesztés
+     (újratöltés nélkül). Kivétel: a KEEP_HTML listában lévő oldalak (mappa-ütközés), ezek .html végűek maradnak. */
+  var KEEP_HTML = { szinezok: 1 };
+  var GY_PG = (W.location.pathname.split('/').pop() || 'index').replace(/\.html$/i, '').toLowerCase();
+  try {
+    var p0 = W.location.pathname, p1 = p0.replace(/(^|\/)index\.html$/i, '$1');
+    if (!KEEP_HTML[GY_PG]) p1 = p1.replace(/\.html$/i, '');
+    if (p1 !== p0 && W.history && W.history.replaceState) W.history.replaceState(W.history.state, '', p1 + W.location.search + W.location.hash);
+  } catch (e) {}
   /* Előnézet (csak az admin felületből, azonos eredetű böngészőben): a ?gy_preview=1 címmel (vagy az admin előnézeti keretében)
      a közzétett tartalom helyett a még nem közzétett vázlat jelenik meg. A látogatók ezzel nem találkoznak, semmi nem kerül ki a szerverre. */
   try {
@@ -149,7 +158,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   var OK_TAGS = { P: 1, H2: 1, H3: 1, H4: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, A: 1, UL: 1, OL: 1, LI: 1, BR: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1, CODE: 1, SPAN: 1, DIV: 1, BLOCKQUOTE: 1, HR: 1, SMALL: 1 };
   var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, SVG: 1, MATH: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, LINK: 1, META: 1, NOSCRIPT: 1, TEMPLATE: 1, IMG: 1 };
-  function okHref(h) { return /^(https?:\/\/|mailto:|tel:|#|[A-Za-z0-9_\-.\/]+\.html(#[A-Za-z0-9_\-]*)?$)/i.test(h) && !/^\s*(javascript|data|vbscript):/i.test(h); }
+  function okHref(h) { return /^(https?:\/\/|mailto:|tel:|#|[A-Za-z0-9_\-.\/]+\.html(#[A-Za-z0-9_\-]*)?$|\/(?!\/)[A-Za-z0-9_\-\/]*(\?[A-Za-z0-9_=&%.\-]*)?(#[A-Za-z0-9_\-]*)?$)/i.test(h) && !/^\s*(javascript|data|vbscript):/i.test(h); }
   function sanitize(html) {
     var doc = new DOMParser().parseFromString('<body>' + String(html || '') + '</body>', 'text/html');
     (function walk(node) {
@@ -568,10 +577,10 @@
     if (W.location.hash === '#technikai-uzemeltetes') { var t = D.getElementById('technikai-uzemeltetes'); if (t && t.scrollIntoView) t.scrollIntoView(); }
   }
   function footerCredit() {
-    var onImp = /impresszum(\.html)?$/.test(W.location.pathname);
+    var onImp = GY_PG === 'impresszum';
     Array.prototype.forEach.call(D.querySelectorAll('a'), function (a) {
       if (!/Vetési Ábel Márk/.test(a.textContent || '') || !a.parentNode || !/Készítette/.test(a.parentNode.textContent || '')) return;
-      a.setAttribute('href', (onImp ? '' : 'impresszum.html') + '#technikai-uzemeltetes'); a.removeAttribute('target');
+      a.setAttribute('href', (onImp ? '' : '/impresszum') + '#technikai-uzemeltetes'); a.removeAttribute('target');
     });
     techAnchor(); setTimeout(techAnchor, 500); setTimeout(techAnchor, 1500);
   }
@@ -639,7 +648,7 @@
     if (ul && Array.isArray(M.nav)) {
       var byKey = {}, fixed = [];
       Array.prototype.forEach.call(ul.children, function (li) { var k = navKeyOf(li); if (k) byKey[k] = li; else fixed.push(li); });
-      var onIndex = /(^|\/)(index\.html)?$/.test(W.location.pathname);
+      var onIndex = GY_PG === 'index';
       M.nav.forEach(function (n) {
         if (!n || typeof n !== 'object') return;
         var li = byKey[n.k];
@@ -747,7 +756,7 @@
       $q('.nl-t', sec).textContent = mode === 'un' ? 'Adja meg a feliratkozáskor használt e-mail-címet, és töröljük a hírlevél-listánkról.' : str(opts.text || H.text, '', 300);
       go.textContent = mode === 'un' ? 'Leiratkozom' : 'Feliratkozom';
       var lab = $q('label.nl-c', sec); lab.style.display = mode === 'un' ? 'none' : '';
-      $q('label.nl-c span', sec).innerHTML = ''; var sp = $q('label.nl-c span', sec); sp.appendChild(D.createTextNode(str(H.consent, 'Hozzájárulok a hírlevél küldéséhez.', 600) + ' ')); var a = D.createElement('a'); a.href = 'adatkezeles.html#hirlevel'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Adatkezelési tájékoztató'; sp.appendChild(a);
+      $q('label.nl-c span', sec).innerHTML = ''; var sp = $q('label.nl-c span', sec); sp.appendChild(D.createTextNode(str(H.consent, 'Hozzájárulok a hírlevél küldéséhez.', 600) + ' ')); var a = D.createElement('a'); a.href = '/adatkezeles#hirlevel'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Adatkezelési tájékoztató'; sp.appendChild(a);
       var sw = $q('.nl-sw', sec); sw.innerHTML = ''; var b = D.createElement('a'); b.textContent = mode === 'un' ? '← Vissza a feliratkozáshoz' : 'Már feliratkozott, és leiratkozna?'; b.addEventListener('click', function () { mode = mode === 'un' ? 'sub' : 'un'; msg.textContent = ''; paint(); }); sw.appendChild(b);
     }
     function say(t, ok) { msg.textContent = t; msg.className = 'nl-msg ' + (ok ? 'ok' : 'er'); }
@@ -792,8 +801,8 @@
   var nlpMem = null, nlpShown = false;
   function setupNlPopup() {
     var P = nlpCfg(); if (!P) return;
-    var page = (W.location.pathname.split('/').pop() || 'index.html').toLowerCase(); if (page.indexOf('.') < 0) page += '.html';
-    if (/^(adatkezeles|impresszum|gyogyszer-labirintus|qrjatek)\.html$/.test(page)) return;      // jogi és játékoldalakon nem szakítjuk meg a látogatót
+    var page = GY_PG;
+    if (/^(adatkezeles|impresszum|gyogyszer-labirintus|qrjatek)$/.test(page)) return;      // jogi és játékoldalakon nem szakítjuk meg a látogatót
     if (/[?&]leiratkozas=1/.test(W.location.search)) return;
     var now = /[?&]nlpopup=now/.test(W.location.search);
     var st = nlpState();
@@ -831,7 +840,7 @@
     var Q = W.GY_QR, grid = D.getElementById('game-grid'); if (!Q || !Array.isArray(Q.games) || !grid) return;
     Q.games.forEach(function (g) {
       if (!g || !g.card || g.active === false || !/^[a-z0-9]{4,20}$/.test(String(g.id || '')) || D.querySelector('[data-qrcard="' + g.id + '"]')) return;
-      var a = D.createElement('a'); a.className = 'card'; a.setAttribute('data-card', 'qr-' + g.id); a.setAttribute('data-qrcard', g.id); a.setAttribute('data-cat', 'kviz video gyerek'); a.href = 'qrjatek.html?e=' + encodeURIComponent(g.id);
+      var a = D.createElement('a'); a.className = 'card'; a.setAttribute('data-card', 'qr-' + g.id); a.setAttribute('data-qrcard', g.id); a.setAttribute('data-cat', 'kviz video gyerek'); a.href = '/qrjatek?e=' + encodeURIComponent(g.id);
       a.innerHTML = '<div class="icon"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="4" fill="none" stroke="#365a7d" stroke-width="4"/><rect x="36" y="8" width="20" height="20" rx="4" fill="none" stroke="#365a7d" stroke-width="4"/><rect x="8" y="36" width="20" height="20" rx="4" fill="none" stroke="#365a7d" stroke-width="4"/><rect x="14" y="14" width="8" height="8" rx="2" fill="#2E7D32"/><rect x="42" y="14" width="8" height="8" rx="2" fill="#2E7D32"/><rect x="14" y="42" width="8" height="8" rx="2" fill="#2E7D32"/><rect x="38" y="38" width="7" height="7" rx="1.5" fill="#365a7d"/><rect x="49" y="38" width="7" height="7" rx="1.5" fill="#365a7d"/><rect x="38" y="49" width="7" height="7" rx="1.5" fill="#365a7d"/><rect x="49" y="49" width="7" height="7" rx="1.5" fill="#2E7D32"/></svg></div><h2></h2><p></p><span class="arrow">Belépés a játékba <svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg></span>';
       a.querySelector('h2').textContent = str(g.title, 'QR-játék', 80); a.querySelector('p').textContent = str(g.desc, 'Keresd meg a QR-kódokat, és oldd meg a feladatokat!', 300);
       grid.appendChild(a);
@@ -1006,4 +1015,18 @@ if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Google Ire
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
   W.addEventListener('load', function () { try { replaceTexts(D.body); } catch (e) {} });
   setInterval(function () { try { updatePhone(); updateStatus(); } catch (e) {} }, 30000);
+  /* A tartalomból (admin) vagy a kódból érkező belső „valami.html” hivatkozások tiszta címre cserélése (a KEEP_HTML oldalak kivételével). */
+  function cleanHref(h) {
+    var m = /^(?:\.\/|\/)?([A-Za-z0-9_-]+)\.html([?#].*)?$/.exec(h || '');
+    if (!m || KEEP_HTML[m[1].toLowerCase()]) return h;
+    return (m[1].toLowerCase() === 'index' ? '/' : '/' + m[1]) + (m[2] || '');
+  }
+  function cleanLinks() {
+    Array.prototype.forEach.call(D.querySelectorAll('a[href]'), function (a) { var h = a.getAttribute('href'), c = cleanHref(h); if (c !== h) a.setAttribute('href', c); });
+  }
+  (function () {
+    var t = 0, again = function () { clearTimeout(t); t = setTimeout(cleanLinks, 120); };
+    function start() { cleanLinks(); if (W.MutationObserver && D.body) new MutationObserver(again).observe(D.body, { childList: true, subtree: true }); }
+    if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
+  })();
 })();

@@ -2,12 +2,11 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<link rel="canonical" href="https://gyogyszertarorgovany.hu/qrjatek" />
-<script>/* tiszta URL: a régi .html-es (QR) címet újratöltés nélkül .html nélkülire cseréli */(function(){try{var l=location;if(!/^https?:$/.test(l.protocol))return;var p=l.pathname;if(!/\.html$/i.test(p))return;var n=p.replace(/(^|\/)index\.html$/i,"$1").replace(/\.html$/i,"");if(!n)n="/";history.replaceState(history.state,"",n+l.search+l.hash)}catch(e){}})();</script>
 <script src="content/site.js"></script><script src="gy-content.js?v=20261215"></script><script src="news-panel.js?v=20261208" defer></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="canonical" href="https://gyogyszertarorgovany.hu/qrjatek" />
 
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f2a1b">
@@ -465,7 +464,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
             const OLD_KEY = 'gyogyszertar_cookie_v2';   // korábbi változat: csak a külső tartalmakra adott választ vesszük át
             const banner = document.getElementById('gyszt-notice');
             const overlay = document.getElementById('gyszt-overlay');
-            const isNoLockPage = /(adatkezeles|impresszum)(\.html)?\/?$/i.test(window.location.pathname);
+            const isNoLockPage = /(adatkezeles|impresszum)\.html/i.test(window.location.pathname);
             const settingsModal = document.getElementById('gyszt-settings-panel');
             const acceptBtn = document.getElementById('gyszt-accept-btn');
             const rejectBtn = document.getElementById('gyszt-reject-btn');

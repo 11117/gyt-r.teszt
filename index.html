@@ -2,13 +2,12 @@
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
-<link rel="canonical" href="https://gyogyszertarorgovany.hu" />
-<script>/* tiszta URL: a régi .html-es (QR) címet újratöltés nélkül .html nélkülire cseréli */(function(){try{var l=location;if(!/^https?:$/.test(l.protocol))return;var p=l.pathname;if(!/\.html$/i.test(p))return;var n=p.replace(/(^|\/)index\.html$/i,"$1").replace(/\.html$/i,"");if(!n)n="/";history.replaceState(history.state,"",n+l.search+l.hash)}catch(e){}})();</script>
 <script src="content/site.js"></script><script src="gy-content.js?v=20261215"></script><script src="qr/index.js?v=1"></script>
     <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <script>window.__bip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<link rel="canonical" href="https://gyogyszertarorgovany.hu" />
 
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f2a1b">
@@ -1034,7 +1033,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                     <p>Vezesd a gyógyszerészt a patika alaprajzú labirintusban, gyűjtsd a pirulákat, és kerüld a kórokozókat!</p>
                     <span class="arrow">Játék indítása <svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg></span>
                 </a>
-                <a class="card" data-card="szinezok" href="/szinezok" data-cat="gyerek">
+                <a class="card" data-card="szinezok" href="szinezok.html" data-cat="gyerek">
                     <div class="icon"><svg class="ico ico-palette"><use href="#ico-palette"></use></svg></div>
                     <h2>Színezők – gyerekeknek</h2>
                     <p>Egészséges életmódhoz, gyógynövényekhez és a gyógyszertárhoz kapcsolódó, ingyenesen letölthető színezők a legkisebbeknek.</p>
@@ -1421,7 +1420,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
             const OLD_KEY = 'gyogyszertar_cookie_v2';   // korábbi változat: csak a külső tartalmakra adott választ vesszük át
             const banner = document.getElementById('gyszt-notice');
             const overlay = document.getElementById('gyszt-overlay');
-            const isNoLockPage = /(adatkezeles|impresszum)(\.html)?\/?$/i.test(window.location.pathname);
+            const isNoLockPage = /(adatkezeles|impresszum)\.html/i.test(window.location.pathname);
             const settingsModal = document.getElementById('gyszt-settings-panel');
             const acceptBtn = document.getElementById('gyszt-accept-btn');
             const rejectBtn = document.getElementById('gyszt-reject-btn');

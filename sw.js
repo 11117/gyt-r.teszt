@@ -2,7 +2,7 @@
 // v2: network-first stratégia a HTML oldalakhoz, hogy a telepített PWA-k
 // mindig a legfrissebb verziót kapják amint van internetkapcsolat, és csak
 // offline esetén essenek vissza a gyorsítótárazott változatra.
-const CACHE_NAME = 'gondviseles-gyogyszertar-v53';
+const CACHE_NAME = 'gondviseles-gyogyszertar-v57';
 // Azok a külső (más eredetű) domainek, amelyekről betöltött, ikonokhoz/betűtípusokhoz
 // szükséges erőforrásokat (CSS, woff2 fájlok) a PWA offline használatához is
 // gyorsítótárazzuk, hogy internet nélkül is helyesen jelenjenek meg az ikonok és
@@ -34,6 +34,11 @@ const APP_SHELL = [
   'stats.js',
   'gy-content.js',
   'news-panel.js',
+  'qrjatek.html',
+  'qrjatek.js',
+  'qrjatek.css',
+  'qr-gen.min.js',
+  'qr/index.js',
   'content/site.js'
 ];
 
@@ -100,7 +105,7 @@ self.addEventListener('fetch', function (event) {
   }
 
   // A hirdetések (hirdetesek/ mappa) mindig friss állapotban jelenjenek meg: előbb hálózat, csak offline esetén a gyorsítótár.
-  if (reqUrl.pathname.indexOf('/hirdetesek/') !== -1 || /\/(AD\d+\.(jpg|jpeg|png|webp)|linkek\.js)$/.test(reqUrl.pathname) || /\/content\/site\.js$/.test(reqUrl.pathname) || /\/manifest\.json$/.test(reqUrl.pathname) || /\.js$/.test(reqUrl.pathname) || /\/ikon\//.test(reqUrl.pathname) || /\/kepek\//.test(reqUrl.pathname)) {
+  if (reqUrl.pathname.indexOf('/hirdetesek/') !== -1 || /\/(AD\d+\.(jpg|jpeg|png|webp)|linkek\.js)$/.test(reqUrl.pathname) || /\/content\/site\.js$/.test(reqUrl.pathname) || /\/qr\//.test(reqUrl.pathname) || /\/manifest\.json$/.test(reqUrl.pathname) || /\.js$/.test(reqUrl.pathname) || /\/ikon\//.test(reqUrl.pathname) || /\/kepek\//.test(reqUrl.pathname)) {
     event.respondWith(
       fetch(req).then(function (response) {
         if (response && response.status === 200) {
@@ -125,7 +130,11 @@ self.addEventListener('fetch', function (event) {
         return response;
       }).catch(function () {
         return caches.match(req).then(function (cached) {
-          return cached || caches.match('index.html');
+          if (cached) return cached;
+          // tiszta URL (pl. /receptek): a gyorsítótárban az oldal „.html” néven van elmentve
+          const f = reqUrl.pathname.replace(/^.*\//, '');
+          const alt = f === '' ? 'index.html' : (/\.[A-Za-z0-9]+$/.test(f) ? '' : f + '.html');
+          return (alt ? caches.match(alt) : Promise.resolve(null)).then(function (c2) { return c2 || caches.match('index.html'); });
         });
       })
     );
