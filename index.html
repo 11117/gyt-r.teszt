@@ -1033,7 +1033,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
                     <p>Vezesd a gyógyszerészt a patika alaprajzú labirintusban, gyűjtsd a pirulákat, és kerüld a kórokozókat!</p>
                     <span class="arrow">Játék indítása <svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg></span>
                 </a>
-                <a class="card" data-card="szinezok" href="szinezok.html" data-cat="gyerek">
+                <a class="card" data-card="szinezok" href="/szinezok" data-cat="gyerek">
                     <div class="icon"><svg class="ico ico-palette"><use href="#ico-palette"></use></svg></div>
                     <h2>Színezők – gyerekeknek</h2>
                     <p>Egészséges életmódhoz, gyógynövényekhez és a gyógyszertárhoz kapcsolódó, ingyenesen letölthető színezők a legkisebbeknek.</p>
@@ -1420,7 +1420,7 @@ html.dz-anim *, html.dz-anim *::before, html.dz-anim *::after { -webkit-backdrop
             const OLD_KEY = 'gyogyszertar_cookie_v2';   // korábbi változat: csak a külső tartalmakra adott választ vesszük át
             const banner = document.getElementById('gyszt-notice');
             const overlay = document.getElementById('gyszt-overlay');
-            const isNoLockPage = /(adatkezeles|impresszum)\.html/i.test(window.location.pathname);
+            const isNoLockPage = /(adatkezeles|impresszum)(\.html)?\/?$/i.test(window.location.pathname);
             const settingsModal = document.getElementById('gyszt-settings-panel');
             const acceptBtn = document.getElementById('gyszt-accept-btn');
             const rejectBtn = document.getElementById('gyszt-reject-btn');

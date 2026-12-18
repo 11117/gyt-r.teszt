@@ -601,7 +601,7 @@ renderRecipes();
             const OLD_KEY = 'gyogyszertar_cookie_v2';   // korábbi változat: csak a külső tartalmakra adott választ vesszük át
             const banner = document.getElementById('gyszt-notice');
             const overlay = document.getElementById('gyszt-overlay');
-            const isNoLockPage = /(adatkezeles|impresszum)\.html/i.test(window.location.pathname);
+            const isNoLockPage = /(adatkezeles|impresszum)(\.html)?\/?$/i.test(window.location.pathname);
             const settingsModal = document.getElementById('gyszt-settings-panel');
             const acceptBtn = document.getElementById('gyszt-accept-btn');
             const rejectBtn = document.getElementById('gyszt-reject-btn');

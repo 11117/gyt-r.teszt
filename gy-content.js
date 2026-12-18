@@ -7,29 +7,103 @@
   'use strict';
   var W = window, D = document;
   /* Tiszta URL-ek: a régi „.html” végű címek (pl. a nyomtatott QR-kódok) továbbra is működnek, de a böngésző címsorából eltűnik a kiterjesztés
-     (újratöltés nélkül). Kivétel: a KEEP_HTML listában lévő oldalak (mappa-ütközés), ezek .html végűek maradnak. */
-  var KEEP_HTML = { szinezok: 1 };
+     (újratöltés nélkül). Kivétel: a KEEP_HTML listában lévő oldalak (ha valamelyik oldalnál a tiszta cím nem működne), ezek .html végűek maradnak. */
+  var KEEP_HTML = {};
   var GY_PG = (W.location.pathname.split('/').pop() || 'index').replace(/\.html$/i, '').toLowerCase();
   try {
     var p0 = W.location.pathname, p1 = p0.replace(/(^|\/)index\.html$/i, '$1');
     if (!KEEP_HTML[GY_PG]) p1 = p1.replace(/\.html$/i, '');
     if (p1 !== p0 && W.history && W.history.replaceState) W.history.replaceState(W.history.state, '', p1 + W.location.search + W.location.hash);
   } catch (e) {}
-  /* Előnézet (csak az admin felületből, azonos eredetű böngészőben): a ?gy_preview=1 címmel (vagy az admin előnézeti keretében)
-     a közzétett tartalom helyett a még nem közzétett vázlat jelenik meg. A látogatók ezzel nem találkoznak, semmi nem kerül ki a szerverre. */
+  /* Előnézet (csak az admin felületből): a ?gy_preview=1 címmel (vagy az admin előnézeti keretében, ahol az ablak neve „gy-preview-frame”)
+     a közzétett tartalom helyett a még nem közzétett vázlat jelenik meg. A látogatók ezzel nem találkoznak, semmi nem kerül ki a szerverre.
+     A vázlat két úton érkezik: (1) azonos eredetű admin: a böngésző localStorage-án át; (2) más eredetű admin (pl. az oldal saját domainen,
+     az admin a github.io-n): postMessage-gel – csak a PREVIEW_ORIGINS listában szereplő admin-címről fogadunk vázlatot, és csak a szülő ablaktól.
+     TEENDŐ: ide kell beírni az admin címének eredetét (protokoll + domain, útvonal nélkül), pl. 'https://felhasznalo.github.io'.
+     Üres lista = az üzenetes csatorna ki van kapcsolva. Nem tartalmazhat jelszót, tokent vagy e-mail-címet. */
+  var PREVIEW_ORIGINS = [];
   try {
     if (/[?&]gy_preview=1(&|$)/.test(location.search) || W.name === 'gy-preview-frame') {
-      var pj = W.localStorage && W.localStorage.getItem('gy_preview_content'), po = pj && JSON.parse(pj);
+      W.GY_PREVIEW = true;   // a statisztika és társai ne számoljanak
+      var po = null;
+      try { var sj = W.sessionStorage.getItem('gy_pv_content'); if (sj) po = JSON.parse(sj); } catch (e) {}
+      if (!po) { try { var pj = W.localStorage.getItem('gy_preview_content'); if (pj) po = JSON.parse(pj); } catch (e) {} }
+      var pvParent = (W.parent && W.parent !== W) ? W.parent : W.opener;
       if (po && typeof po === 'object') {
-        W.GY_CONTENT = po; W.GY_PREVIEW = true;
+        W.GY_CONTENT = po;
         D.addEventListener('DOMContentLoaded', function () {
           var r = D.createElement('div'); r.textContent = 'ELŐNÉZET – nem közzétett vázlat';
           r.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483000;background:#ffb300;color:#222;font:700 12px/1 system-ui,sans-serif;padding:6px 10px;border-radius:99px;box-shadow:0 2px 8px #0004;pointer-events:none';
           D.body.appendChild(r);
         });
       }
+      if (pvParent && PREVIEW_ORIGINS.length) {
+        W.name = 'gy-preview-frame';
+        W.addEventListener('message', function (ev) {
+          var d = ev.data;
+          if (ev.source !== pvParent || PREVIEW_ORIGINS.indexOf(ev.origin) < 0 || !d || d.type !== 'gy-pv-content' || !d.content || typeof d.content !== 'object') return;
+          var js; try { js = JSON.stringify(d.content); if (W.sessionStorage.getItem('gy_pv_content') === js) return; W.sessionStorage.setItem('gy_pv_content', js); } catch (e) { return; }
+          W.location.reload();
+        });
+        if (!po) {   // még nincs vázlat: az oldal rejtve marad, amíg az admin el nem küldi (legfeljebb 6 másodpercig)
+          D.documentElement.style.visibility = 'hidden';
+          PREVIEW_ORIGINS.forEach(function (o) { try { pvParent.postMessage({ type: 'gy-pv-hello' }, o); } catch (e) {} });
+          setTimeout(function () { D.documentElement.style.visibility = ''; }, 6000);
+        }
+      }
     }
   } catch (e) {}
+  /* ---------- Főoldali saját panelek, kiegészítő blokkok, gombok és szövegbe illesztett ikonok (az admin „Menü és főoldal” lapjáról) ----------
+     Blokktípusok: h = cím, p = szöveg, li = pontsor, btn = gomb (felirat x, hivatkozás h, szín c, új lap n). A szövegben a {ikon:név} jelölés a
+     weboldal beágyazott ikon-készletéből (#ico-név) rak ki ikont – a szöveg elején, közben vagy végén. Minden tartalom szövegként kerül az oldalra. */
+  var BTN_TONES = { zold: 1, kek: 1, sotetzold: 1, vilagoskek: 1, narancs: 1, piros: 1, grafit: 1, 'kontur-zold': 1, 'kontur-kek': 1, feher: 1 };
+  var PAN_TONES = { feher: 1, zold: 1, kek: 1, szurke: 1 };
+  var EXTRA_IDS = ['szolgaltatasok', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];
+  var CBCSS = '.gy-cpanel.gy-pt-zold{background:#f2f9f3}.gy-cpanel.gy-pt-kek{background:#eef3f8}.gy-cpanel.gy-pt-szurke{background:#f6f7f8}.gy-cpanel.gy-pt-feher{background:#fff}' +
+    '.gy-cp-in{max-width:880px;margin:0 auto}.gy-extra{margin-top:26px}' +
+    '.gy-cb-h{font-size:1.3rem;font-weight:800;color:#16222d;margin:24px 0 8px}.gy-cb-p{color:#3b4a57;line-height:1.7;margin:8px 0;font-size:1.02rem}' +
+    '.gy-cb-ul{list-style:none;margin:10px auto;padding:0;display:inline-block;text-align:left;max-width:100%}.gy-cb-ul li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:#16222d;line-height:1.55}.gy-cb-ul li:before{content:"";flex:0 0 7px;height:7px;margin-top:.6em;border-radius:50%;background:#2E7D32}' +
+    '.gy-ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.17em;flex:none;margin:0 .15em;animation:none}' +
+    '.gy-cb-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:18px 0}' +
+    '.gy-cb-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 22px;border-radius:12px;border:2px solid transparent;font-weight:700;font-size:1rem;line-height:1.25;text-decoration:none;cursor:pointer;transition:transform .12s,filter .12s}' +
+    '.gy-cb-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.gy-cb-btn:active{transform:scale(.97)}.gy-cb-btn:focus-visible{outline:3px solid #ffb300;outline-offset:2px}' +
+    '.gy-tone-zold{background:#2E7D32;color:#fff}.gy-tone-kek{background:#2c4a66;color:#fff}.gy-tone-sotetzold{background:#1d5a34;color:#fff}.gy-tone-vilagoskek{background:#1565c0;color:#fff}' +
+    '.gy-tone-narancs{background:#b45309;color:#fff}.gy-tone-piros{background:#c62828;color:#fff}.gy-tone-grafit{background:#4a5b69;color:#fff}' +
+    '.gy-tone-kontur-zold{background:#fff;color:#1d5a34;border-color:#2E7D32}.gy-tone-kontur-kek{background:#fff;color:#2c4a66;border-color:#2c4a66}.gy-tone-feher{background:#fff;color:#1d5a34;border-color:#bfe3c2}';
+  function ensureCbCss() { if (D.getElementById('gy-cb-css')) return; var st = D.createElement('style'); st.id = 'gy-cb-css'; st.textContent = CBCSS; D.head.appendChild(st); }
+  function richNode(text) {
+    var f = D.createDocumentFragment();
+    String(text || '').split(/(\{ikon:[a-z0-9-]+\})/).forEach(function (part) {
+      var m = /^\{ikon:([a-z0-9-]+)\}$/.exec(part);
+      if (m) { if (D.getElementById('ico-' + m[1])) { var s = D.createElement('span'); s.innerHTML = '<svg class="gy-ic" aria-hidden="true" focusable="false"><use href="#ico-' + m[1] + '"></use></svg>'; f.appendChild(s.firstChild); } return; }
+      part.split('\n').forEach(function (ln, k) { if (k) f.appendChild(D.createElement('br')); if (ln) f.appendChild(D.createTextNode(ln)); });
+    });
+    return f;
+  }
+  function buildBlocks(blocks, parent) {
+    if (!Array.isArray(blocks)) return;
+    var ul = null, row = null;
+    blocks.slice(0, 60).forEach(function (b) {
+      if (!b || typeof b !== 'object') return;
+      var t = b.t, x = str(b.x, '', 600);
+      if (t !== 'btn') row = null;
+      if (t !== 'li') ul = null;
+      if (t === 'h' || t === 'p') { if (!x) return; var e = D.createElement(t === 'h' ? 'h3' : 'p'); e.className = t === 'h' ? 'gy-cb-h' : 'gy-cb-p'; e.appendChild(richNode(x)); parent.appendChild(e); }
+      else if (t === 'li') { if (!x) return; if (!ul) { ul = D.createElement('ul'); ul.className = 'gy-cb-ul'; parent.appendChild(ul); } var li = D.createElement('li'); li.appendChild(richNode(x)); ul.appendChild(li); }
+      else if (t === 'btn') {
+        var h = str(b.h, '', 400); if (!x || !h || !okHref(h)) return;
+        if (!row) { row = D.createElement('div'); row.className = 'gy-cb-row'; parent.appendChild(row); }
+        var a = D.createElement('a'); a.className = 'gy-cb-btn gy-tone-' + (BTN_TONES[b.c] ? b.c : 'zold'); a.setAttribute('href', h);
+        if (b.n) { a.target = '_blank'; a.rel = 'noopener'; }
+        a.appendChild(richNode(x)); row.appendChild(a);
+      }
+    });
+  }
+  function buildCustomPanel(p) {
+    var sec = D.createElement('section'); sec.id = p.id; sec.className = 'gy-cpanel gy-pt-' + (PAN_TONES[p.tone] ? p.tone : 'feher');
+    var t = str(p.title, '', 100); if (t) { var h2 = D.createElement('h2'); h2.className = 'section-title'; h2.appendChild(richNode(t)); sec.appendChild(h2); }
+    var box = D.createElement('div'); box.className = 'gy-cp-in'; buildBlocks(p.blocks, box); sec.appendChild(box); return sec;
+  }
   var C = (W.GY_CONTENT && typeof W.GY_CONTENT === 'object') ? W.GY_CONTENT : {};
 
   /* ---------- alapértelmezések (ugyanazok, amik korábban a kódban voltak) ---------- */
@@ -669,10 +743,18 @@
       if (F.order.indexOf('gy-ad-szekcio') !== -1 && !D.getElementById('gy-ad-szekcio')) {
         var card = buildAdCard(); if (card) { var sec = D.createElement('section'); sec.id = 'gy-ad-szekcio'; sec.className = 'gy-adsec'; sec.appendChild(card); host.insertBefore(sec, anchor); }
       }
+      var custom = (Array.isArray(F.custom) ? F.custom : []).filter(function (p) { return p && typeof p === 'object' && /^cp-[a-z0-9]{3,16}$/.test(p.id) && F.order.indexOf(p.id) !== -1; }).slice(0, 12);
+      custom.forEach(function (p) { if (!D.getElementById(p.id)) { ensureCbCss(); host.insertBefore(buildCustomPanel(p), anchor); } });
       var ordered = F.order.filter(function (id) { return D.getElementById(id) && D.getElementById(id).parentNode === host; });
       var prev = ak;
       ordered.forEach(function (id) { var e = D.getElementById(id); host.insertBefore(e, prev.nextSibling); prev = e; });
-      ids.concat(['gy-ad-szekcio']).forEach(function (id) { var e = D.getElementById(id); if (e) e.style.display = hidden.indexOf(id) !== -1 ? 'none' : ''; });
+      ids.concat(['gy-ad-szekcio']).concat(custom.map(function (p) { return p.id; })).forEach(function (id) { var e = D.getElementById(id); if (e) e.style.display = hidden.indexOf(id) !== -1 ? 'none' : ''; });
+      var XT = (F.extra && typeof F.extra === 'object') ? F.extra : {};
+      EXTRA_IDS.forEach(function (id) {   // kiegészítő szövegek, sorok, gombok a meglévő paneleken (a panel végén)
+        var el = D.getElementById(id), bl = XT[id];
+        if (!el || !Array.isArray(bl) || !bl.length || el.getElementsByClassName('gy-extra').length) return;
+        ensureCbCss(); var box = D.createElement('div'); box.className = 'gy-extra gy-cp-in'; buildBlocks(bl, box); if (box.childNodes.length) el.appendChild(box);
+      });
     }
   }
   /* ---------- AI asszisztens: betöltés, lebegő gomb váltakozása, panel-gomb, jogi szöveg ---------- */

@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>(function(){try{var ua=navigator.userAgent||"";var isiOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isStandalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;if(isiOS&&isStandalone){document.documentElement.classList.add("ios-pwa-glass");}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<link rel="canonical" href="https://gyogyszertarorgovany.hu/szinezok.html" />
+<link rel="canonical" href="https://gyogyszertarorgovany.hu/szinezok" />
 
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f2a1b">
@@ -401,7 +401,7 @@ const LOGO_B64 = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBg
 
 const FOOTER_TEXT = "A színezők letölthetők a gyógyszertár honlapjáról.";
 const FOOTER_NAME = "Gondviselés Gyógyszertár";
-const FOOTER_QR_URL = "https://gyogyszertarorgovany.hu/szinezok.html";
+const FOOTER_QR_URL = "https://gyogyszertarorgovany.hu/szinezok";
 const FOOTER_CONTACT = (window.GY ? GY.footerContact() : ["6077 Orgovány, Kossuth Lajos u. 65.", "Tel.: +36 76 591 020 · gyogyszertar76@gmail.com", "gyogyszertarorgovany.hu"]);
 
 function fullSrc(id) { return PAGES.find(function(p){ return p.id === id; }).full; }
@@ -744,7 +744,7 @@ modalDownloadBtn.addEventListener('click', async function(){
             const OLD_KEY = 'gyogyszertar_cookie_v2';   // korábbi változat: csak a külső tartalmakra adott választ vesszük át
             const banner = document.getElementById('gyszt-notice');
             const overlay = document.getElementById('gyszt-overlay');
-            const isNoLockPage = /(adatkezeles|impresszum)\.html/i.test(window.location.pathname);
+            const isNoLockPage = /(adatkezeles|impresszum)(\.html)?\/?$/i.test(window.location.pathname);
             const settingsModal = document.getElementById('gyszt-settings-panel');
             const acceptBtn = document.getElementById('gyszt-accept-btn');
             const rejectBtn = document.getElementById('gyszt-reject-btn');
