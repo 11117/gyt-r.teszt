@@ -1,3 +1,6 @@
+/* Az alkalmazás új felületét (alsó ikonos sáv, főoldal, fiókok, rendszerüzenetek) a pwa-shell.js adja; csak telepített alkalmazásban, vagy ?gyapp=1 címmel tölt be. */
+(function(){try{var q=/[?&]gyapp=1(&|$)/.test(location.search),f=q||sessionStorage.getItem('gyapp')==='1',st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if((st||f)&&!document.getElementById('gy-shell-js')){var cs=document.currentScript,base=cs&&cs.src?cs.src.replace(/pwa-extras\.js.*$/,''):'/',e=document.createElement('script');e.id='gy-shell-js';e.src=base+'pwa-shell.js?v=20261221';document.head.appendChild(e)}}catch(x){}})();
 (function(){
 var D=document,ua=navigator.userAgent;
 var iOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -50,7 +53,7 @@ setInterval(unstick,3000);
 if(iOS){
  var tx,ty,tt,tel,clicked=false;
  addEventListener('click',function(){clicked=true},true);
- D.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now();tel=e.target.closest&&e.target.closest('.pwa-pill-item,.nav-links a,label.menu-toggle,#view-jatekok a,#view-jatekok button,#view-jatekok [role=button]')},{passive:true,capture:true});
+ D.addEventListener('touchstart',function(e){var t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now();tel=e.target.closest&&e.target.closest('.pwa-pill-item,.gy-tab,.gy-dr,.gy-sh-btn,.nav-links a,label.menu-toggle,#view-jatekok a,#view-jatekok button,#view-jatekok [role=button]')},{passive:true,capture:true});
  D.addEventListener('touchend',function(e){
   if(!tel)return;var t=e.changedTouches[0];
   if(Math.abs(t.clientX-tx)>10||Math.abs(t.clientY-ty)>10||Date.now()-tt>600)return;
@@ -159,7 +162,8 @@ function steps(){
   ['.nav-links a[href="#kapcsolat"]','Kapcsolat','Telefon, e-mail és elérhetőségek.'],
   ['#pwa-settings-btn','Beállítások','Jogi tudnivalók, süti-beállítások, az alkalmazásról – és ez az útmutató újra.']
  ].forEach(function(a){S.push({sel:a[0].indexOf('.nav-links')===0?a[0]:'.nav-links '+a[0],range:1,t:a[1],d:a[2],menu:1})});
- S.push({sel:'#pwa-pill-nav',t:'Gyorsnavigáció',d:'Az alsó sávval egy koppintással a fő részekre ugorhat.',menu:0});
+ if(D.getElementById('gy-cabinet'))S.push({sel:'#gy-cabinet',t:'Fiókok',d:'A fiókokra koppintva hasznos oldalak nyílnak meg.',menu:0});
+ S.push({sel:'#gy-tabbar',t:'Alsó sáv',d:'Egy koppintással a Főoldalra, a Web gyógyszerészhez, a Játékokhoz és a Hűségpontokhoz ugorhat.',menu:0});
  S.push({sel:'.quick-phone',t:'Hívás',d:'Ezzel a gombbal azonnal felhívhatja gyógyszertárunkat.',menu:0});
  S.push({sel:'.nav-refresh-btn',t:'Frissítés',d:'Ha valami nem tölt be, itt újratöltheti az oldalt.',menu:0});
  S.push({t:'Készen is vagyunk!',d:'Az útmutatót a Beállítások menüben bármikor újra megnézheti.',menu:0,last:1});
