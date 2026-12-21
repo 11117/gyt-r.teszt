@@ -169,7 +169,7 @@
     '@media (prefers-reduced-motion:reduce){.gy-ad-slide{transition:none}}';
   function inject() {                                                  // a panel beépítése a nyitókép címe és a „Görgessen…” jelzés közé
     var hero = D.querySelector('#view-index div.hero') || D.querySelector('div.hero');
-    if (!hero || !D.getElementById('akciok-szekcio')) return injectSub();   // a főoldalon kívül csak az alkalmazásban, és csak ha az admin oldalanként beállította
+    if (!hero || !D.getElementById('akciok-szekcio')) return null;     // csak a főoldalon
     var p = D.getElementById('gy-ad-panel');
     if (p && p.parentNode) return p;
     var oldP = D.getElementById('ad' + '-panel'), oldS = D.getElementById('ad' + '-css');   // régebbi változatok maradványai
@@ -182,36 +182,6 @@
     var ref = hero.querySelector('.scroll-down');
     hero.insertBefore(p, ref && ref.parentNode === hero ? ref : null);
     return p;
-  }
-  /* ---------- az alkalmazásban (PWA / Google Play) az admin „Alkalmazás → Hirdetés” beállításai szerint más oldalakra is kerülhet ---------- */
-  function isApp() {
-    try { if (/[?&]gyapp=1(&|$)/.test(W.location.search) || W.sessionStorage.getItem('gyapp') === '1') return true; } catch (e) {}
-    try { return W.matchMedia('(display-mode: standalone)').matches || W.navigator.standalone === true; } catch (e) { return false; }
-  }
-  function pageKey() {
-    var sg = W.location.pathname.split('/').filter(Boolean);
-    return ((sg.length > 1 && sg[0].toLowerCase() === 'receptek') ? 'receptek' : (W.location.pathname.split('/').pop() || 'index')).replace(/\.html$/i, '').toLowerCase();
-  }
-  function injectSub() {
-    try {
-      if (!isApp()) return null;
-      if (W.top !== W.self && !/[?&]gyapp=1(&|$)/.test(W.location.search)) return null;      // fiókban (keretben) megnyitott aloldal: a hirdetést a külső oldal mutatja
-      var C = (W.GY && W.GY.content) || {}, A = C.app && C.app.hirdetes;
-      var pos = A && A.pages && A.pages[pageKey()];
-      if (pos !== 'teteje' && pos !== 'alja') return null;
-      var p = D.getElementById('gy-ad-panel'); if (p && p.parentNode) return p;
-      var host = D.querySelector('main') || D.body; if (!host) return null;
-      var st = D.createElement('style'); st.id = 'gy-ad-css'; st.textContent = CSS + '.gy-ad-panel.gy-ad-sub{margin:14px var(--gy-ad-mr,auto) 14px var(--gy-ad-ml,auto)!important;width:var(--gy-ad-w,100%);max-width:none}'; D.head.appendChild(st);
-      p = D.createElement('div'); p.id = 'gy-ad-panel'; p.className = 'gy-ad-panel gy-ad-sub'; p.hidden = true;
-      p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Hirdetés – figyelmébe ajánljuk');
-      p.innerHTML = '<div class="gy-ad-head">Hirdetés – figyelmébe ajánljuk:</div><div class="gy-ad-stage"></div><div class="gy-ad-dots"></div>';
-      var w = Math.max(30, Math.min(100, parseInt(A.width, 10) || 100)), al = A.align === 'bal' ? 'bal' : A.align === 'jobb' ? 'jobb' : 'kozep';
-      p.style.setProperty('--gy-ad-w', w + '%');
-      p.style.setProperty('--gy-ad-ml', al === 'jobb' ? 'auto' : al === 'bal' ? '0' : 'auto');
-      p.style.setProperty('--gy-ad-mr', al === 'bal' ? 'auto' : al === 'jobb' ? '0' : 'auto');
-      if (pos === 'teteje') host.insertBefore(p, host.firstChild); else host.appendChild(p);
-      return p;
-    } catch (e) { return null; }
   }
   var panel = null;
   var reduce = false;
@@ -359,7 +329,7 @@
     diag('Minden rendben: ' + items.length + ' hirdetés. Panel: ' + Math.round(r.width) + '×' + Math.round(r.height) + ' px, y=' + Math.round(r.top) + ', display=' + cs.display + ', opacity=' + cs.opacity + ', látható=' + cs.visibility + ', oldalban=' + D.documentElement.contains(panel) + ', szülő=' + (panel.parentNode ? panel.parentNode.className : '-') + '. Ablak: ' + W.innerWidth + '×' + W.innerHeight + '.', r.width > 50 && r.height > 50);
     var hero = panel.parentNode;                                         // a panel közvetlenül a „Görgessen a részletekért” jelzés fölé kerül, a cím a fölötte lévő helyen középre
     function place() {
-      if (!hero || !hero.classList || !hero.classList.contains('hero')) return;   // csak a nyitóképben (főoldal); máshol a panel nem igazodik semmihez
+      if (!hero || !hero.classList) return;
       hero.classList.add('gy-has-ad');
       var sd = hero.querySelector('.scroll-down');
       var gap = sd && sd.offsetParent === hero ? hero.clientHeight - sd.offsetTop : 90;

@@ -41,20 +41,20 @@
   ],
   "shortcuts": [
     {
-      "name": "Web gyógyszerész",
-      "url": "web-gyogyszeresz"
-    },
-    {
-      "name": "Játékok",
-      "url": "jatekok"
-    },
-    {
       "name": "Nyitvatartás",
       "url": "./#nyitvatartas"
     },
     {
       "name": "Receptek",
       "url": "receptek"
+    },
+    {
+      "name": "Tünetkereső",
+      "url": "tunetek-kereso"
+    },
+    {
+      "name": "Gyógyszer-labirintus",
+      "url": "gyogyszer-labirintus"
     }
   ]
 }
