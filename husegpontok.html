@@ -1,0 +1,30 @@
+<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Hűségpontok – Gondviselés Gyógyszertár</title><link rel="manifest" href="/manifest.json">
+<style>body{margin:0;font:16px system-ui,sans-serif;background:#f4f7f4;color:#1d2420;padding:calc(20px + env(safe-area-inset-top)) 16px 120px}main{max-width:420px;margin:auto}.c{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 6px 18px #0001;text-align:center}input:not([type=checkbox]),button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;font:inherit;border-radius:12px;border:1px solid #cdd8ce}button{background:#2E7D32;color:#fff;font-weight:700}#qr svg{width:200px;height:200px}details{text-align:left;border-top:1px solid #eee;padding:10px 0}[hidden]{display:none!important}</style>
+<main><h1>Hűségpontok</h1>
+<form id="f" class="c"><input name="v" placeholder="Vezetéknév" maxlength="60" autocomplete="family-name"><input name="k" placeholder="Keresztnév" maxlength="60" autocomplete="given-name"><input name="e" type="email" placeholder="E-mail-cím" required><input name="p" type="password" placeholder="Jelszó (min. 8 karakter)" minlength="8" required><label><input type="checkbox" name="ok"> Elfogadom az <a href="/adatkezeles">adatkezelési tájékoztatót</a> (regisztrációhoz)</label><button value="in">Belépés</button><button value="up">Regisztráció</button><a href="#" id="fp">Elfelejtett jelszó</a><p id="m" role="status"></p></form>
+<div id="me" hidden><div class="c"><b id="n"></b><div id="qr"></div><small>Mutassa fel a kódot a gyógyszertárban.</small></div><div class="c"><h2 id="pt"></h2><div id="log"></div></div><button id="out">Kijelentkezés</button></div></main>
+<script src="/qr-gen.min.js"></script><script src="/pwa-shell.js" defer></script>
+<script type="module">
+import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword as reg,signInWithEmailAndPassword as login,signOut,sendPasswordResetEmail as reset} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,getDocs,collection,onSnapshot,query,orderBy,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+const app=initializeApp({
+  apiKey: "AIzaSyCO8fQ8rju6U82WTbMaNn1JCstzd7lcm1o",
+  authDomain: "gondviseles-web-admin.firebaseapp.com",
+  projectId: "gondviseles-web-admin",
+  appId: "1:617670756001:web:414dcd99e31d6e1b5052e0"
+}),au=getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i),f=$('f');let pend=null,off=[];
+const say=t=>$('m').textContent=t;
+f.onsubmit=async ev=>{ev.preventDefault();const d=f.elements,up=ev.submitter?.value==='up';
+ if(up&&(!d.v.value.trim()||!d.k.value.trim()||!d.ok.checked))return say('Adja meg a nevét, és fogadja el a tájékoztatót.');
+ try{if(up){pend={last:d.v.value.trim(),first:d.k.value.trim()};await reg(au,d.e.value,d.p.value)}else await login(au,d.e.value,d.p.value);say('')}catch(x){say(x.code==='auth/email-already-in-use'?'Ez az e-mail-cím már regisztrált.':'Nem sikerült, ellenőrizze az adatokat.')}};
+$('fp').onclick=async e=>{e.preventDefault();try{await reset(au,f.elements.e.value);say('Ha van ilyen fiók, elküldtük a levelet.')}catch{say('Írja be az e-mail-címét.')}};
+$('out').onclick=()=>signOut(au);
+onAuthStateChanged(au,async u=>{off.forEach(x=>x());off=[];f.hidden=!!u;$('me').hidden=!u;if(!u){$('log').textContent=$('n').textContent=$('pt').textContent=$('qr').innerHTML='';return}
+ const r=doc(db,'members',u.uid);
+ if(!(await getDoc(r)).exists())await setDoc(r,{last:pend?.last||'',first:pend?.first||'',email:u.email,points:0,created:serverTimestamp()});
+ const q=qrcode(0,'M');q.addData('GY:'+u.uid);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true});
+ off=[onSnapshot(r,s=>{const x=s.data();$('n').textContent=x.last+' '+x.first;$('pt').textContent=x.points+' pont'}),
+ onSnapshot(query(collection(r,'log'),orderBy('at','desc')),s=>{$('log').textContent=s.empty?'Még nincs pontmozgás.':'';s.forEach(h=>{const x=h.data(),el=document.createElement('details'),a=document.createElement('summary'),b=document.createElement('p');a.textContent=(x.at?.toDate().toLocaleDateString('hu-HU')||'')+' · '+(x.delta>0?'+':'')+x.delta+' pont';b.textContent=x.note;el.append(a,b);$('log').append(el)})})]});
+</script></html>

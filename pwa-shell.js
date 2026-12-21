@@ -126,6 +126,12 @@
   ].join('\n');
   var st = D.createElement('style'); st.id = 'gy-shell-css'; st.textContent = CSS; D.head.appendChild(st);
   if (embedded) return;
+  /* iOS telepített app: a nézetablak a státuszsáv magasságával rövidebb lehet (alsó fehér sáv) */
+  if (iOS && W.navigator.standalone === true) {
+    var fix = D.createElement('style');
+    fix.textContent = 'html.gy-app{min-height:calc(100% + env(safe-area-inset-top,0px));background:#f4f7f4}.dz-splash{bottom:auto!important;height:100vh!important;height:100lvh!important}';
+    D.head.appendChild(fix);
+  }
   /* a főoldal elrendezése azonnal érvényes (még a tartalom betöltése előtt), így nincs „régi nézet” villanás */
   (function () {
     var p = W.location.pathname.toLowerCase().replace(/\/+$/, ''), h = (W.location.hash || '').slice(1);
@@ -169,9 +175,9 @@
     { k: 'home', href: '/', l: 'Főoldal', i: IC.home },
     { k: 'web', href: '/web-gyogyszeresz', l: 'Web gyógyszerész', i: IC.web },
     { k: 'games', href: '/jatekok', l: 'Játékok', i: IC.games },
-    { k: 'loyal', href: '#hutegpontok', l: 'Hűségpontok', i: IC.loyal }
+    { k: 'loyal', href: '/husegpontok', l: 'Hűségpontok', i: IC.loyal }
   ];
-  var GROUP = { '': 'home', index: 'home', 'web-gyogyszeresz': 'web', receptek: 'web', 'tunetek-kereso': 'web', dokumentumtar: 'web', 'blog-tortenelem': 'web', 'tortenelmunk-galeria': 'web', jatekok: 'games', 'gyogyszer-labirintus': 'games', qrjatek: 'games', szinezok: 'games' };
+  var GROUP = { husegpontok: 'loyal', '': 'home', index: 'home', 'web-gyogyszeresz': 'web', receptek: 'web', 'tunetek-kereso': 'web', dokumentumtar: 'web', 'blog-tortenelem': 'web', 'tortenelmunk-galeria': 'web', jatekok: 'games', 'gyogyszer-labirintus': 'games', qrjatek: 'games', szinezok: 'games' };
   var bar = el('div', '', ''); bar.id = 'gy-tabbar'; bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', 'Fő navigáció');   // nem <nav>: az oldal saját nav-stílusai ne érintsék
   var lens = el('span', 'gy-lens'); lens.setAttribute('aria-hidden', 'true'); bar.appendChild(lens);
   TABS.forEach(function (t) {
@@ -218,7 +224,7 @@
     var k = a.getAttribute('data-k');
     Array.prototype.forEach.call(bar.querySelectorAll('a.gy-tab'), function (t) { t.classList.remove('pv'); });
     if (sheet) closeSheet(true);
-    if (k === 'loyal') { setSoon(!soonOn); return; }
+    
     if (soonOn) setSoon(false);
     var onHome = k === 'home' && routeKey() === 'home';
     if (k === curKey && !soonOn || onHome && ($('#view-index') || { classList: { contains: function () { return false; } } }).classList.contains('active')) {
