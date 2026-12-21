@@ -2,7 +2,7 @@
 // v2: network-first stratégia a HTML oldalakhoz, hogy a telepített PWA-k
 // mindig a legfrissebb verziót kapják amint van internetkapcsolat, és csak
 // offline esetén essenek vissza a gyorsítótárazott változatra.
-const CACHE_NAME = 'gondviseles-gyogyszertar-v59';
+const CACHE_NAME = 'gondviseles-gyogyszertar-v67';
 // Azok a külső (más eredetű) domainek, amelyekről betöltött, ikonokhoz/betűtípusokhoz
 // szükséges erőforrásokat (CSS, woff2 fájlok) a PWA offline használatához is
 // gyorsítótárazzuk, hogy internet nélkül is helyesen jelenjenek meg az ikonok és
@@ -23,6 +23,7 @@ const APP_SHELL = [
   'gyogyszer-labirintus.html',
   'dokumentumtar.html',
   'szinezok.html',
+  'jatekok.html',
   'blog-tortenelem.html',
   'tortenelmunk-galeria.html',
   'impresszum.html',
@@ -33,7 +34,9 @@ const APP_SHELL = [
   'icon-512-maskable.png',
   'stats.js',
   'gy-content.js',
+  'receptek-core.js',
   'news-panel.js',
+  'pwa-shell.js',
   'qrjatek.html',
   'qrjatek.js',
   'qrjatek.css',
@@ -133,7 +136,7 @@ self.addEventListener('fetch', function (event) {
           if (cached) return cached;
           // tiszta URL (pl. /receptek): a gyorsítótárban az oldal „.html” néven van elmentve
           const f = reqUrl.pathname.replace(/^.*\//, '');
-          const alt = f === '' ? 'index.html' : (/\.[A-Za-z0-9]+$/.test(f) ? '' : f + '.html');
+          const alt = /^\/receptek\//.test(reqUrl.pathname) ? 'receptek.html' : (f === '' ? 'index.html' : (/\.[A-Za-z0-9]+$/.test(f) ? '' : f + '.html'));   // /receptek/<recept>: offline a receptek oldal
           return (alt ? caches.match(alt) : Promise.resolve(null)).then(function (c2) { return c2 || caches.match('index.html'); });
         });
       })

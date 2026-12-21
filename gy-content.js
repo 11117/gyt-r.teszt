@@ -9,7 +9,7 @@
   /* Tiszta URL-ek: a régi „.html” végű címek (pl. a nyomtatott QR-kódok) továbbra is működnek, de a böngésző címsorából eltűnik a kiterjesztés
      (újratöltés nélkül). Kivétel: a KEEP_HTML listában lévő oldalak (ha valamelyik oldalnál a tiszta cím nem működne), ezek .html végűek maradnak. */
   var KEEP_HTML = {};
-  var GY_PG = (W.location.pathname.split('/').pop() || 'index').replace(/\.html$/i, '').toLowerCase();
+  var GY_PG = (function () { var sg = W.location.pathname.split('/').filter(Boolean); return ((sg.length > 1 && sg[0].toLowerCase() === 'receptek') ? 'receptek' : (W.location.pathname.split('/').pop() || 'index')).replace(/\.html$/i, '').toLowerCase(); })();   // a /receptek/<recept> aloldalak is „receptek”
   try {
     var p0 = W.location.pathname, p1 = p0.replace(/(^|\/)index\.html$/i, '$1');
     if (!KEEP_HTML[GY_PG]) p1 = p1.replace(/\.html$/i, '');
@@ -58,9 +58,10 @@
      weboldal beágyazott ikon-készletéből (#ico-név) rak ki ikont – a szöveg elején, közben vagy végén. Minden tartalom szövegként kerül az oldalra. */
   var BTN_TONES = { zold: 1, kek: 1, sotetzold: 1, vilagoskek: 1, narancs: 1, piros: 1, grafit: 1, 'kontur-zold': 1, 'kontur-kek': 1, feher: 1 };
   var PAN_TONES = { feher: 1, zold: 1, kek: 1, szurke: 1 };
-  var EXTRA_IDS = ['szolgaltatasok', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];
+  var EXTRA_IDS = ['szolgaltatasok', 'szolg-bal', 'szolg-jobb', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];   // szolg-bal / szolg-jobb: a szolgáltatások két doboza
   var CBCSS = '.gy-cpanel.gy-pt-zold{background:#f2f9f3}.gy-cpanel.gy-pt-kek{background:#eef3f8}.gy-cpanel.gy-pt-szurke{background:#f6f7f8}.gy-cpanel.gy-pt-feher{background:#fff}' +
     '.gy-cp-in{max-width:880px;margin:0 auto}.gy-extra{margin-top:26px}' +
+    '.gy-extra-box{margin-top:10px;text-align:left}.gy-extra-box .gy-cb-h{font-size:1rem;margin:10px 0 4px}.gy-extra-box .gy-cb-p{font-size:.95rem;margin:4px 0;line-height:1.55}.gy-extra-box .gy-cb-ul{display:block;margin:6px 0}.gy-extra-box .gy-cb-row{justify-content:flex-start;margin:10px 0 2px}.gy-extra-box .gy-cb-btn{min-height:40px;padding:9px 16px;font-size:.92rem}' +
     '.gy-cb-h{font-size:1.3rem;font-weight:800;color:#16222d;margin:24px 0 8px}.gy-cb-p{color:#3b4a57;line-height:1.7;margin:8px 0;font-size:1.02rem}' +
     '.gy-cb-ul{list-style:none;margin:10px auto;padding:0;display:inline-block;text-align:left;max-width:100%}.gy-cb-ul li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:#16222d;line-height:1.55}.gy-cb-ul li:before{content:"";flex:0 0 7px;height:7px;margin-top:.6em;border-radius:50%;background:#2E7D32}' +
     '.gy-ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.17em;flex:none;margin:0 .15em;animation:none}' +
@@ -407,8 +408,28 @@
   function cleanRecipe(r) {
     function s(v) { return esc(typeof v === 'string' ? v : ''); }
     function a(v) { return (Array.isArray(v) ? v : []).filter(function (x) { return typeof x === 'string' && x.trim(); }).map(esc); }
-    return { name: s(r.name), cat: s(r.cat) || 'Egyéb', desc: s(r.desc), serv: s(r.serv), prep: s(r.prep), cook: s(r.cook), oven: s(r.oven),
+    var cs = a(r.cats).slice(0, 12); if (!cs.length) cs = [s(r.cat) || 'Egyéb'];
+    var ph = (Array.isArray(r.photos) ? r.photos : []).filter(function (p) { return p && okRecPhoto(p.src); }).slice(0, 12)
+      .map(function (p) { return { src: esc(p.src), cap: s(p.cap).slice(0, 200) }; });
+    return { name: s(r.name), cat: cs[0], cats: cs, photos: ph, desc: s(r.desc), serv: s(r.serv), prep: s(r.prep), cook: s(r.cook), oven: s(r.oven),
              ingredients: a(r.ingredients), steps: a(r.steps), tip: s(r.tip), allergens: s(r.allergens) };
+  }
+  /* recept-fényképek: csak a saját kepek/receptek/ mappából; az admin előnézetében (még közzé nem tett kép) JPEG adat-URL is lehet */
+  function okRecPhoto(p) {
+    if (typeof p !== 'string') return false;
+    if (/^kepek\/receptek\/[A-Za-z0-9_\-.]+\.(jpe?g|png|webp)$/i.test(p) && p.indexOf('..') < 0) return true;
+    return !!W.GY_PREVIEW && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+  }
+  function recipeCats() {         // null = nincs szerkesztett kategórialista: az oldal az első előfordulás szerinti sorrendet használja
+    if (!Array.isArray(C.receptek) || !Array.isArray(C.receptekKat)) return null;
+    var map = [], n = 0, out = [];
+    C.receptek.forEach(function (r) { map.push(r && typeof r.name === 'string' && r.name.trim() ? n++ : -1); });
+    C.receptekKat.forEach(function (k) {
+      if (!k || typeof k.name !== 'string' || !k.name.trim() || !Array.isArray(k.idx)) return;
+      var idx = []; k.idx.forEach(function (j) { if (typeof j === 'number' && j >= 0 && j < map.length && map[j] >= 0 && idx.indexOf(map[j]) < 0) idx.push(map[j]); });
+      if (idx.length) out.push({ name: esc(k.name.trim().slice(0, 40)), idx: idx });
+    });
+    return out.length ? out : null;
   }
   function recipes() {            // null = nincs szerkesztett lista, marad a beégetett
     if (!Array.isArray(C.receptek)) return null;
@@ -556,7 +577,7 @@
   function firstText(el) { for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.nodeValue.trim()) return c; return null; }
   function setText(el, v, max) { if (!el || typeof v !== 'string' || !v.trim()) return; var n = firstText(el), s = v.trim().slice(0, max); if (n) n.nodeValue = ' ' + s + ' '; else el.appendChild(D.createTextNode(s)); }
   function okPath(p) { return typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p) && p.indexOf('..') < 0; }
-  function okHref(h) { return typeof h === 'string' && h.length < 400 && !/[\s"'<>\\]/.test(h) && h.indexOf('..') < 0 && (/^https:\/\//i.test(h) || /^(tel|mailto):[A-Za-z0-9+@._%-]+$/.test(h) || /^#[A-Za-z0-9_-]+$/.test(h) || /^[A-Za-z0-9_][A-Za-z0-9_\-.\/]*(#[A-Za-z0-9_-]+)?$/.test(h)); }
+  function okHref(h) { return typeof h === 'string' && h.length < 400 && !/[\s"'<>\\]/.test(h) && h.indexOf('..') < 0 && (/^https:\/\//i.test(h) || /^(tel|mailto):[A-Za-z0-9+@._%-]+$/.test(h) || /^#[A-Za-z0-9_-]+$/.test(h) || /^\/(?!\/)[A-Za-z0-9_\-\/]*(\?[A-Za-z0-9_=&%.\-]*)?(#[A-Za-z0-9_-]+)?$/.test(h) || /^[A-Za-z0-9_][A-Za-z0-9_\-.\/]*(#[A-Za-z0-9_-]+)?$/.test(h)); }   /* a / jellel kezdődő belső cím (pl. /jatekok) is érvényes – az admin is elfogadja */
   var ARROW = '<svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg>';
   var DOCICO = { steth: 'ico-stethoscope', house: 'ico-house-medical' };
   function svgIco(id) { return D.getElementById(id) ? '<svg class="ico ' + id + '"><use href="#' + id + '"></use></svg>' : ''; }
@@ -627,6 +648,26 @@
       });
     }
   }
+  /* ---------- telepített alkalmazás (PWA): a felugró ablakok a fejléc alatt kezdődnek ----------
+     A státuszsor (óra, akkumulátor) az oldal fölé rajzolódik; a középre igazított ablakok teteje és a bezáró gombjuk ide csúszott ki.
+     Itt minden ablak teteje a fejléc alá kerül (fejléc: 60px + a biztonsági sáv), az ablak pedig a maradék helyen belül görgethető. */
+  (function () {
+    var st = D.createElement('style'); st.id = 'gy-pwa-popups';
+    st.textContent = '@media (display-mode: standalone){' +
+      ':root{--gyp-t:calc(68px + env(safe-area-inset-top,0px));--gyp-b:calc(16px + env(safe-area-inset-bottom,0px))}' +
+      '.gy-nlp{padding:var(--gyp-t) 14px var(--gyp-b)!important;align-items:flex-start!important;box-sizing:border-box}' +      /* hírlevél-ablak */
+      '.gy-nlp>*{margin:auto!important}' +
+      '.modal-overlay,.qj-modal{padding:var(--gyp-t) 14px var(--gyp-b)!important;box-sizing:border-box}' +                    /* játékszabály, QR-játék ablakai */
+      '.modal-box,.qj-modal-box{max-height:calc(100vh - var(--gyp-t) - var(--gyp-b))!important;max-height:calc(100dvh - var(--gyp-t) - var(--gyp-b))!important}' +
+      '.chat-modal{padding:var(--gyp-t) 16px var(--gyp-b)!important}' +                                                       /* kórokozó-napló */
+      '.gyszt-modal-style{padding-top:var(--gyp-t)!important;padding-bottom:var(--gyp-b)!important}' +                          /* süti-beállítások */
+      '.news-modal{padding-top:var(--gyp-t)!important}.news-content{margin-top:0!important}' +                                  /* hírek */
+      '#gyai{height:min(620px,calc(100vh - var(--gyp-t) - 100px - env(safe-area-inset-bottom,0px)))!important;height:min(620px,calc(100dvh - var(--gyp-t) - 100px - env(safe-area-inset-bottom,0px)))!important}' +   /* AI-asszisztens */
+      '#gy-lb button,.qj-lb .qj-x{top:calc(12px + env(safe-area-inset-top,0px))!important}' +                                   /* nagyított kép bezáró gombja */
+      '}';
+    D.head.appendChild(st);
+  })();
+
   /* ---------- hírek: a képek nagyíthatók (koppintás/kattintás: megnyit, újabb koppintás: nagyít; × vagy Esc: bezár) ---------- */
   (function () {
     var st = D.createElement('style');
@@ -708,7 +749,7 @@
     return el;
   }
   /* ---------- menü (fejléc fülei) és főoldali panelek sorrendje ---------- */
-  var NAVKEY = [['news-menu-btn', 'hirek'], ['#akciok-szekcio', 'akciok'], ['#szolgaltatasok', 'szolgaltatasok'], ['#jatekok', 'jatekok'], ['web-gyogyszeresz', 'webgyogyszeresz'], ['#nyitvatartas', 'nyitvatartas'], ['#terkep-szekcio', 'terkep'], ['#kapcsolat', 'kapcsolat']];
+  var NAVKEY = [['news-menu-btn', 'hirek'], ['#akciok-szekcio', 'akciok'], ['#szolgaltatasok', 'szolgaltatasok'], ['jatekok', 'jatekok'], ['web-gyogyszeresz', 'webgyogyszeresz'], ['#nyitvatartas', 'nyitvatartas'], ['#terkep-szekcio', 'terkep'], ['#kapcsolat', 'kapcsolat']];
   function navKeyOf(li) {
     var a = li.querySelector('a'); if (!a) return '';
     if (a.id === 'news-menu-btn' || a.hasAttribute('data-news')) return 'hirek';
@@ -753,7 +794,7 @@
       EXTRA_IDS.forEach(function (id) {   // kiegészítő szövegek, sorok, gombok a meglévő paneleken (a panel végén)
         var el = D.getElementById(id), bl = XT[id];
         if (!el || !Array.isArray(bl) || !bl.length || el.getElementsByClassName('gy-extra').length) return;
-        ensureCbCss(); var box = D.createElement('div'); box.className = 'gy-extra gy-cp-in'; buildBlocks(bl, box); if (box.childNodes.length) el.appendChild(box);
+        ensureCbCss(); var box = D.createElement('div'); box.className = /^szolg-(bal|jobb)$/.test(id) ? 'gy-extra gy-extra-box' : 'gy-extra gy-cp-in'; buildBlocks(bl, box); if (box.childNodes.length) el.appendChild(box);
       });
     }
   }
@@ -881,7 +922,13 @@
     try { if (set) { sessionStorage.setItem('gy_nlp', JSON.stringify(set)); return set; } return JSON.parse(sessionStorage.getItem('gy_nlp')) || null; } catch (e) { return set || nlpMem; }
   }
   var nlpMem = null, nlpShown = false;
+  /* Telepített alkalmazás (PWA / Google Play): ott nincs hírlevél-felugró; az üzenetekhez az admin „Alkalmazás” fülén állítható rendszerüzenet való. */
+  function isApp() {
+    try { if (/[?&]gyapp=1(&|$)/.test(W.location.search) || W.sessionStorage.getItem('gyapp') === '1') return true; } catch (e) {}
+    try { return W.matchMedia('(display-mode: standalone)').matches || W.navigator.standalone === true; } catch (e) { return false; }
+  }
   function setupNlPopup() {
+    if (isApp()) return;
     var P = nlpCfg(); if (!P) return;
     var page = GY_PG;
     if (/^(adatkezeles|impresszum|gyogyszer-labirintus|qrjatek)$/.test(page)) return;      // jogi és játékoldalakon nem szakítjuk meg a látogatót
@@ -918,8 +965,8 @@
   }
 
   /* ---------- QR-játékok kártyái az „Ismeretterjesztő játékok” rácsban (a qr/index.js jegyzékből) ---------- */
-  function buildQrCards() {
-    var Q = W.GY_QR, grid = D.getElementById('game-grid'); if (!Q || !Array.isArray(Q.games) || !grid) return;
+  function buildQrCards(Qin) {
+    var Q = Qin || W.GY_QR, grid = D.getElementById('game-grid'); if (!Q || !Array.isArray(Q.games) || !grid) return;
     Q.games.forEach(function (g) {
       if (!g || !g.card || g.active === false || !/^[a-z0-9]{4,20}$/.test(String(g.id || '')) || D.querySelector('[data-qrcard="' + g.id + '"]')) return;
       var a = D.createElement('a'); a.className = 'card'; a.setAttribute('data-card', 'qr-' + g.id); a.setAttribute('data-qrcard', g.id); a.setAttribute('data-cat', 'kviz video gyerek'); a.href = '/qrjatek?e=' + encodeURIComponent(g.id);
@@ -954,6 +1001,33 @@
     });
     if (W.location.hash === '#qr-jatek') { var tg = D.getElementById('qr-jatek'); if (tg && tg.scrollIntoView) setTimeout(function () { tg.scrollIntoView(); }, 50); }
   }
+  /* ---------- alkalmazás (PWA / Google Play): rendszerüzenetek és fiókok – adatkezelési tájékoztató ---------- */
+  function appCfg() { return (C.app && typeof C.app === 'object') ? C.app : null; }
+  function ensureAppLegal() {
+    var A = appCfg(); if (!A) return;
+    var msgs = (Array.isArray(A.uzenetek) ? A.uzenetek : []).filter(function (m) { return m && m.on !== false; }).length;
+    var fio = (Array.isArray(A.fiokok) ? A.fiokok : []).filter(function (f) { return f && f.label && f.href; });
+    var ext = fio.some(function (f) { return /^https?:\/\//i.test(String(f.href)) && String(f.href).indexOf(W.location.origin) !== 0; });
+    if (!msgs && !ext) return;
+    var el = D.getElementById('gy-legal'); if (!el || el.getAttribute('data-legal') !== 'adatkezeles' || D.getElementById('alkalmazas')) return;
+    var h2s = el.querySelectorAll('h2'), mod = null, k;
+    for (k = h2s.length - 1; k >= 0; k--) if (/módosítása/i.test(h2s[k].textContent)) { mod = h2s[k]; break; }
+    var num = mod ? (parseInt(mod.textContent, 10) || h2s.length) : h2s.length + 1;
+    var sec = D.createElement('div');
+    sec.innerHTML = '<h2 id="alkalmazas">' + num + '. Alkalmazás (telepített weboldal, Google Play): rendszerüzenetek, fiókok</h2>' +
+      (msgs ? '<p><strong>Rendszerüzenetek.</strong> A telepített alkalmazásban a gyógyszertár időszakosan tájékoztató üzenetet (pl. nyitvatartási változás, fontos közlemény) jeleníthet meg felugró ablakban. Az üzenet a beállított időszakban látszik; azt, hogy az üzenetet Ön már látta, az eszköz helyi tárolója (<code>localStorage</code>, <code>gy_sysmsg</code> elem: az üzenet azonosítója, verziója és a megjelenés napja; illetve a munkamenet-tároló <code>gy_sysmsg_…</code> eleme) jegyzi meg, hogy ugyanazt feleslegesen ne mutassuk újra. Ez a technikai érték nem tartalmaz személyes adatot, nem azonosít, nem követ és nem kerül a szerverre.</p>' +
+        '<p><strong>Jogalap, megőrzés.</strong> GDPR 6. cikk (1) bekezdés f) pont – jogos érdek: a közlemények megfelelő, nem ismétlődő megjelenítése; a tárolás a felület működéséhez szükséges, ezért külön hozzájárulást nem igényel. Az érték az alkalmazás vagy a böngésző adatainak törlésével bármikor törölhető; az üzenet ekkor – a beállításától függően – újra megjelenhet.</p>' : '') +
+      (ext ? '<p><strong>Külső hivatkozású fiókok.</strong> Az alkalmazás főoldalán lévő „fiókok” a gyógyszertár saját aloldalait nyitják meg. Ha egy fiók külső oldalra mutat, annak megnyitásakor az Ön eszköze kapcsolatba lép az adott külső szolgáltatóval (technikai adatok, pl. IP-cím juthatnak el hozzá); erre az adott szolgáltató adatkezelési tájékoztatója vonatkozik. A külső oldal megnyitása csak az Ön koppintására történik.</p>' : '') +
+      '<p><strong>Az Ön jogai.</strong> Az „Az Ön jogai” pontban felsorolt jogok az itt leírt adatkezelésre is vonatkoznak.</p>';
+    if (mod) mod.parentNode.insertBefore(sec, mod); else el.appendChild(sec);
+    while (sec.firstChild) { sec.parentNode.insertBefore(sec.firstChild, sec); } sec.parentNode.removeChild(sec);
+    if (mod) mod.textContent = mod.textContent.replace(/^\s*\d+\./, (num + 1) + '.');
+    Array.prototype.forEach.call(el.querySelectorAll('table'), function (t) {
+      var th = t.querySelector('th'), h = th ? th.textContent.trim() : '';
+      if (h === 'Funkció' && msgs) t.insertAdjacentHTML('beforeend', '<tr><td>Rendszerüzenet (alkalmazás)</td><td>Az üzenet azonosítója, verziója és a megjelenés napja (az ismételt megjelenés elkerüléséhez); nem azonosít, nem kerül a szerverre</td><td>localStorage (<code>gy_sysmsg</code>) és sessionStorage (<code>gy_sysmsg_…</code>); az alkalmazás adatainak törléséig</td></tr>');
+    });
+    if (W.location.hash === '#alkalmazas') { var tg = D.getElementById('alkalmazas'); if (tg && tg.scrollIntoView) setTimeout(function () { tg.scrollIntoView(); }, 50); }
+  }
   function $q(s, r) { return (r || D).querySelector(s); }
   function ensureNlLegal() {
     if (!nlOn()) return;
@@ -965,7 +1039,7 @@
       '<p><strong>Cél.</strong> A hírlevélre feliratkozók tájékoztatása a gyógyszertár akcióiról, szolgáltatásairól, híreiről és egészségügyi tájékoztató jellegű tartalmairól. A hírlevél <strong>gazdasági reklámot</strong> is tartalmazhat.</p>' +
       '<p><strong>Kezelt adatok.</strong> A megadott e-mail-cím, a feliratkozás időpontja és a hozzájárulási nyilatkozat szövegének verziószáma. Más személyes adatot (pl. nevet) nem kérünk. A hírlevelekben <strong>nincs követőpixel és nyomkövető hivatkozás</strong>, IP-címet nem rögzítünk, a feliratkozás sütit és helyi tárolást nem használ.</p>' +
       (C.hirlevel && C.hirlevel.welcome ? '<p><strong>Automatikus üzenet.</strong> Feliratkozás után a megadott címre egyszeri, automatikus üdvözlő (visszaigazoló) e-mailt küldünk, amely a feliratkozás megtörténtéről és a leiratkozás módjáról tájékoztat. Ehhez a cím tárolását és a levél kiküldését végző szolgáltatók (Google) a fent leírt módon járnak el; további adatot nem kezelünk.</p>' : '') +
-      (C.hirlevel && C.hirlevel.popup && C.hirlevel.popup.enabled ? '<p><strong>Felugró feliratkozási panel.</strong> Az oldal egy beállított idő elteltével felugró panelen is felkínálja a feliratkozást. A panel időzítéséhez és ahhoz, hogy a bezárása után ne jelenjen meg újra, a böngésző munkamenet-tárolója (<code>sessionStorage</code>, <code>gy_nlp</code> elem: az első megnyitás időpontja és a bezárás ténye) egy technikai értéket tárol; ez nem azonosít, nem követ, és a lap/ablak bezárásakor törlődik. A panelen a feliratkozás ugyanúgy hozzájáruláson alapul, mint az oldal alján.</p>' : '') +
+      (C.hirlevel && C.hirlevel.popup && C.hirlevel.popup.enabled ? '<p><strong>Felugró feliratkozási panel.</strong> Az oldal a böngészőben egy beállított idő elteltével felugró panelen is felkínálja a feliratkozást (a telepített alkalmazásban ez a panel nem jelenik meg). A panel időzítéséhez és ahhoz, hogy a bezárása után ne jelenjen meg újra, a böngésző munkamenet-tárolója (<code>sessionStorage</code>, <code>gy_nlp</code> elem: az első megnyitás időpontja és a bezárás ténye) egy technikai értéket tárol; ez nem azonosít, nem követ, és a lap/ablak bezárásakor törlődik. A panelen a feliratkozás ugyanúgy hozzájáruláson alapul, mint az oldal alján.</p>' : '') +
       '<p><strong>Időzített kiküldés.</strong> A hírlevelek az adatkezelő által meghatározott időpontban is kiküldhetők; ez az adatkezelés körét nem változtatja.</p>' +
       '<p><strong>Jogalap.</strong> GDPR 6. cikk (1) bekezdés a) pont – az Ön hozzájárulása, amelyet a feliratkozási űrlap jelölőnégyzetének bejelölésével és a „Feliratkozom” gomb megnyomásával ad meg; gazdasági reklám küldéséhez a gazdasági reklámtevékenység alapvető feltételeiről és egyes korlátairól szóló 2008. évi XLVIII. törvény (Grt.) 6. §-a szerinti előzetes, egyértelmű és kifejezett hozzájárulás. Hírlevelet kizárólag olyan személynek küldünk, aki feliratkozott.</p>' +
       '<p><strong>A hozzájárulás visszavonása, leiratkozás.</strong> Bármikor, indoklás nélkül, ingyenesen: a weboldal Hírlevél paneljén a „Már feliratkozott, és leiratkozna?” hivatkozással, a hírlevél láblécében lévő leiratkozási hivatkozással, vagy e-mailben a Kapcsolat szekcióban megadott címen. Leiratkozáskor az e-mail-címet a hírlevél-listáról azonnal töröljük. A visszavonás nem érinti a visszavonás előtti adatkezelés jogszerűségét (GDPR 7. cikk (3) bekezdés).</p>' +
@@ -1063,7 +1137,7 @@ if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Google Ire
   W.GY = {
     contact: contact, hours: hours, days: DAYS, cookieVersion: W.GY_COOKIE_VER, content: C,
     isOpen: isOpen, nextOpen: nextOpen, hoursCompact: hoursCompact, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
-    recipes: recipes, colorings: colorings, renderNews: renderNews, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
+    buildQr: function (Q) { buildQrCards(Q); }, recipes: recipes, recipeCats: recipeCats, colorings: colorings, renderNews: renderNews, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
     footerContact: function () { return [contact.addressShort, 'Tel.: ' + contact.phone + ' · ' + contact.email, 'gyogyszertarorgovany.hu']; }
   };
 
@@ -1088,6 +1162,7 @@ if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Google Ire
     try { ensureAiLegal(); } catch (e) {}
     try { ensureNlLegal(); } catch (e) {}
     try { ensureQrLegal(); } catch (e) {}
+    try { ensureAppLegal(); } catch (e) {}
     try { renderBlog(); } catch (e) {}
     try { renderNews(); extNow(); } catch (e) {}
     try { renderHoursTable(); } catch (e) {}
