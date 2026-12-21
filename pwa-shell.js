@@ -39,6 +39,21 @@
     '#gy-tabbar{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:68px;z-index:98500;display:flex;align-items:stretch;box-sizing:border-box;padding:5px;border-radius:999px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 30px -8px rgba(0,0,0,.22),inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(0,0,0,.06);touch-action:manipulation}',
     '#gy-tabbar .gy-lens{position:absolute;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:rgba(60,70,64,.13);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(0,0,0,.05);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.22,.9,.3,1.12),width .38s cubic-bezier(.22,.9,.3,1.12),opacity .2s}',
     '#gy-tabbar .gy-lens.on{opacity:1}',
+    '#gy-tabbar{view-transition-name:gy-tabbar;touch-action:none;-webkit-user-select:none;user-select:none}',
+    '#gy-tabbar .gy-lens{transform-origin:50% 50%;will-change:transform}',
+    '#gy-tabbar .gy-lens.grab{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px) saturate(200%);backdrop-filter:blur(8px) saturate(200%);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 26px -6px rgba(0,0,0,.35),inset 0 1px 2px rgba(255,255,255,1),inset 0 -2px 4px rgba(0,0,0,.08);transition:transform .16s cubic-bezier(.2,.8,.3,1),width .2s,opacity .2s}',
+    '#gy-tabbar a.gy-tab.pv{color:#1b6b2a}',
+    /* lapváltás: a sáv egy helyben marad, a tartalom gyorsan átúszik */
+    '@view-transition{navigation:auto}',
+    '::view-transition-group(gy-tabbar){animation-duration:0s}',
+    '::view-transition-old(gy-tabbar){display:none}',
+    '::view-transition-new(gy-tabbar){animation:none}',
+    '::view-transition-old(root){animation:gyVtOut .12s ease both}',
+    '::view-transition-new(root){animation:gyVtIn .2s ease both}',
+    '@keyframes gyVtOut{to{opacity:0}}@keyframes gyVtIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
+    /* receptek: a kategória-gombok <nav> elemben vannak, arra az oldal fejléc-stílusa nem vonatkozhat */
+    'html.gy-app nav.recipe-filters{position:static!important;top:auto!important;left:auto!important;width:auto!important;height:auto!important;max-width:560px;margin:18px auto 0!important;padding:0!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;z-index:auto!important;display:flex!important;flex-wrap:wrap;justify-content:center;gap:8px}',
+    'html.gy-app nav.recipe-filters::after{display:none!important}',
     '#gy-tabbar a.gy-tab{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 1px;border-radius:999px;color:#1d2420;text-decoration:none;font:600 10px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;letter-spacing:-.1px;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:color .25s,transform .25s}',
     '#gy-tabbar a.gy-tab:active{transform:scale(.94)}',
     '#gy-tabbar a.gy-tab.on{color:#1b6b2a}',
@@ -46,7 +61,6 @@
     '#gy-tabbar a.gy-tab span{display:block;max-width:100%;overflow:hidden}',
 
     /* főoldal: egy képernyő, nincs görgetés */
-    'html.gy-home,html.gy-home body{height:100%;overflow:hidden!important;overscroll-behavior:none}',
     'html.gy-home #view-index{position:fixed;left:0;right:0;top:var(--gy-top);bottom:0;box-sizing:border-box;display:flex!important;flex-direction:column;gap:8px;padding:6px 10px var(--gy-bot);background:#f4f7f4;overflow:hidden}',
     'html.gy-home #view-index>:not(#akciok-szekcio):not(.gy-keep){display:none!important}',
     'html.gy-home #akciok-szekcio{order:20;flex:1 1 auto;min-height:150px;display:flex!important;flex-direction:column;padding:0!important;margin:0!important;max-width:none!important;width:100%!important;background:transparent!important;border:0!important;text-align:left}',
@@ -112,6 +126,12 @@
   ].join('\n');
   var st = D.createElement('style'); st.id = 'gy-shell-css'; st.textContent = CSS; D.head.appendChild(st);
   if (embedded) return;
+  /* a főoldal elrendezése azonnal érvényes (még a tartalom betöltése előtt), így nincs „régi nézet” villanás */
+  (function () {
+    var p = W.location.pathname.toLowerCase().replace(/\/+$/, ''), h = (W.location.hash || '').slice(1);
+    var idx = p === '' || /\/index(\.html)?$/.test(p);
+    if (idx && (h === '' || h === 'akciok-szekcio' || /^(szolgaltatasok|nyitvatartas|terkep-szekcio|kapcsolat|hirlevel)$/.test(h))) H.classList.add('gy-home');
+  })();
 
   /* ---------- segédek ---------- */
   function $(s, r) { return (r || D).querySelector(s); }
@@ -130,6 +150,13 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function conf() { var C = (W.GY && W.GY.content) || {}; return (C.app && typeof C.app === 'object') ? C.app : {}; }
   var NS = 'http://www.w3.org/2000/svg';
+  function onBody(fn) {                                       // amint a <body> megnyílik (még a tartalom feldolgozása előtt)
+    if (D.body) return fn();
+    var mo = new MutationObserver(function () { if (D.body) { mo.disconnect(); fn(); } });
+    mo.observe(H, { childList: true });
+  }
+  function onReady(fn) { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', fn); else fn(); }
+  var baseUrl = (function () { try { var c = D.currentScript; if (c && c.src) return c.src.replace(/pwa-shell\.js.*$/, ''); } catch (e) {} return '/'; })();
 
   /* ---------- 1. alsó sáv ---------- */
   var IC = {
@@ -167,20 +194,66 @@
     if (instant) { void lens.offsetWidth; lens.style.transition = ''; }
   }
   function syncTabs(instant) { curKey = soonOn ? 'loyal' : routeKey(); moveLens(curKey, instant); }
-  D.body.appendChild(bar);
 
   /* Hűségpontok: helyőrző oldal (a hűségrendszer külön munkafolyamatban készül) */
   var soon = el('div', '', '<div class="gy-soon-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC.loyal + '</svg></div><h2>Hűségpontok</h2><p>A hűségkártya hamarosan érkezik: pontgyűjtés, kuponok és kedvezmények egy helyen.</p>');
-  soon.id = 'gy-soon'; D.body.appendChild(soon);
+  soon.id = 'gy-soon';
+  onBody(function () { D.body.appendChild(bar); D.body.appendChild(soon); syncTabs(true); layout(); });
   function setSoon(on) { soonOn = !!on; soon.classList.toggle('on', soonOn); syncTabs(); }
+  /* Fülváltás: koppintásra a jelölés átcsúszik a fülre, és csak utána vált oldalt; nyomva tartva a jelölés „nagyítóként” húzható a fülek között */
+  var drag = null, navTimer = 0;
+  function tabAt(x) {
+    var items = bar.querySelectorAll('a.gy-tab'), best = null, bd = 1e9, i, r, d;
+    for (i = 0; i < items.length; i++) { r = items[i].getBoundingClientRect(); d = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0); if (d < bd) { bd = d; best = items[i]; } }
+    return best;
+  }
+  function lensFollow(x) {
+    var br = bar.getBoundingClientRect(), a = tabAt(x), w = a ? a.offsetWidth : 70;
+    var left = Math.max(5, Math.min(br.width - 5 - w, x - br.left - w / 2));
+    lens.style.width = w + 'px'; lens.style.transform = 'translateX(' + left + 'px) scale(' + (reduce ? 1 : 1.16) + ')'; lens.classList.add('on');
+    Array.prototype.forEach.call(bar.querySelectorAll('a.gy-tab'), function (t) { t.classList.toggle('pv', t === a); });
+  }
+  function commit(a) {
+    if (!a) { syncTabs(); return; }
+    var k = a.getAttribute('data-k');
+    Array.prototype.forEach.call(bar.querySelectorAll('a.gy-tab'), function (t) { t.classList.remove('pv'); });
+    if (sheet) closeSheet(true);
+    if (k === 'loyal') { setSoon(!soonOn); return; }
+    if (soonOn) setSoon(false);
+    var onHome = k === 'home' && routeKey() === 'home';
+    if (k === curKey && !soonOn || onHome && ($('#view-index') || { classList: { contains: function () { return false; } } }).classList.contains('active')) {
+      moveLens(k); var ck = $('#check'); if (ck) ck.checked = false; return;
+    }
+    moveLens(k);                                              // a jelölés átcsúszik a kiválasztott fülre,
+    clearTimeout(navTimer);
+    navTimer = setTimeout(function () { W.location.href = a.href; }, reduce ? 0 : 190);   // és csak utána vált az oldal
+  }
+  bar.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    drag = { id: e.pointerId, x: e.clientX, moved: false };
+    try { bar.setPointerCapture(e.pointerId); } catch (x) {}
+    lens.classList.add('grab'); lensFollow(e.clientX);
+  });
+  bar.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (Math.abs(e.clientX - drag.x) > 6) drag.moved = true;
+    lensFollow(e.clientX);
+  });
+  function endDrag(e, cancel) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null; lens.classList.remove('grab');
+    try { bar.releasePointerCapture(e.pointerId); } catch (x) {}
+    if (cancel) { syncTabs(); return; }
+    commit(tabAt(e.clientX));
+  }
+  bar.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  bar.addEventListener('pointercancel', function (e) { endDrag(e, true); });
   bar.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a.gy-tab'); if (!a) return;
-    var k = a.getAttribute('data-k');
-    if (k === 'loyal') { e.preventDefault(); closeSheet(true); setSoon(!soonOn); return; }
-    if (soonOn) setSoon(false);
-    if (sheet) { e.preventDefault(); closeSheet(); if (k === curKey) return; setTimeout(function () { W.location.href = a.href; }, 120); return; }
-    if (k === 'home' && routeKey() === 'home' && ($('#view-index') || {}).classList && $('#view-index').classList.contains('active')) { e.preventDefault(); var ck = $('#check'); if (ck) ck.checked = false; }
+    e.preventDefault();
+    if (e.detail === 0) commit(a);                            // billentyűzet / képernyőolvasó
   });
+  bar.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   /* ---------- méretek: a főoldal pontosan a fejléc és az alsó sáv közé fér ---------- */
   var stage = null;
@@ -194,7 +267,7 @@
   if (W.visualViewport) W.visualViewport.addEventListener('resize', layout);
 
   /* ---------- 2. főoldal ---------- */
-  var view = $('#view-index'), ak = $('#akciok-szekcio'), cab = null;
+  var view = null, ak = null, cab = null;
   var SECT = { szolgaltatasok: 'Szolgáltatások', nyitvatartas: 'Nyitvatartás', 'terkep-szekcio': 'Térkép', kapcsolat: 'Kapcsolat', hirlevel: 'Hírlevél' };
   function homeSync() {
     var on = !!(view && view.classList.contains('active'));
@@ -372,6 +445,7 @@
 
   /* ---------- indulás ---------- */
   function start() {
+    view = $('#view-index'); ak = $('#akciok-szekcio');
     syncTabs(true); layout();
     try { buildHome(); } catch (e) { try { console.warn('pwa-shell:', e); } catch (x) {} }
     layout(); syncTabs(true);
@@ -382,7 +456,17 @@
     setTimeout(nextMsg, 1500);
     W.addEventListener('cookieConsentDecided', function () { setTimeout(nextMsg, 1500); });
   }
-  /* a tartalom (GY) betöltésére várunk, legfeljebb 3 mp-ig */
-  var waited = 0;
-  (function wait() { if ((W.GY && W.GY.content) || waited > 3000) return start(); waited += 100; setTimeout(wait, 100); })();
+  /* gyorsítás: a többi fül oldala csendben előre letöltődik (a service worker eltárolja), így a váltás szinte azonnali */
+  function warm() {
+    try {
+      if (!W.fetch || (W.navigator.connection && W.navigator.connection.saveData)) return;
+      var cur = W.location.pathname, urls = TABS.filter(function (t) { return t.href.charAt(0) === '/' && t.href !== cur; }).map(function (t) { return t.href; });
+      urls.forEach(function (u, i) { setTimeout(function () { W.fetch(u, { credentials: 'same-origin' }).catch(function () {}); }, 600 + i * 400); });
+      if (W.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules') && !$('script[type="speculationrules"]')) {
+        var sr = D.createElement('script'); sr.type = 'speculationrules'; sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: urls, eagerness: 'moderate' }] }); D.head.appendChild(sr);
+      }
+    } catch (e) {}
+  }
+  function loadUpdater() { if (D.getElementById('gy-upd-js')) return; var sc = D.createElement('script'); sc.id = 'gy-upd-js'; sc.src = baseUrl + 'pwa-update.js?v=1.0.0'; sc.async = true; D.head.appendChild(sc); }
+  onReady(function () { start(); (W.requestIdleCallback || function (f) { setTimeout(f, 1500); })(function () { warm(); loadUpdater(); }); });
 })();

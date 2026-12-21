@@ -1187,3 +1187,18 @@ if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Google Ire
     if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start); else start();
   })();
 })();
+
+/* Alkalmazás (telepített PWA / Google Play): az új felület (pwa-shell.js) szinkron, már a <head>-ben betöltődik,
+   így az oldal első kirajzolása is az alkalmazás-elrendezést mutatja, a régi nézet nem villan fel. A böngészőben nem fut. */
+(function () {
+  try {
+    var W = window, D = document, S = false;
+    try { S = W.matchMedia('(display-mode: standalone)').matches || W.navigator.standalone === true; } catch (e) {}
+    var F = /[?&]gyapp=1(&|$)/.test(W.location.search);
+    try { if (F) W.sessionStorage.setItem('gyapp', '1'); else if (W.sessionStorage.getItem('gyapp') === '1') F = true; } catch (e) {}
+    if (!S && !F) return;
+    if (D.readyState !== 'loading' || D.body || D.getElementById('gy-shell-js')) return;       // csak amíg az oldal <head>-je épül
+    var cs = D.currentScript, base = cs && cs.src ? cs.src.replace(/gy-content\.js.*$/, '') : '/';
+    D.write('<script id="gy-shell-js" src="' + base + 'pwa-shell.js?v=1.0.0"><\/script>');
+  } catch (e) {}
+})();
