@@ -357,8 +357,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
 .pwa-pill-item { position: relative; z-index: 1; flex: 0 0 auto; color: rgba(255,255,255,0.72); text-decoration: none; font-size: 0.76rem; font-weight: 700; white-space: nowrap; padding: 10px 15px; border-radius: 999px; transition: color .2s;  }
 .pwa-pill-item.active { color: #fff;  }
 .quick-phone { bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;  }
-/* A kezdőkép pontosan kitölti a látható területet (fejléc + alsó csúszka nélkül) */ .hero { min-height: calc(100svh - 60px - env(safe-area-inset-top, 0px)); transform-origin: 50% 0; will-change: transform; overflow: hidden;  }
-/* A "Görgessen a részletekért" jelzés az alsó csúszka FÖLÉ kerül */ .scroll-down { bottom: calc(96px + env(safe-area-inset-bottom, 0px));  }
+
 /* Hírek ablak: az alsó csúszka az ablak fölött marad látható és kattintható */ .pwa-pill-nav { z-index: 98500;  }
 .news-modal::after { content: ""; display: block; height: calc(92px + env(safe-area-inset-bottom, 0px));  }
  }
@@ -390,7 +389,7 @@ h1 .ico, h2 .ico, h3 .ico { vertical-align:-0.14em; margin-right:2px; }
                     </span>
                 </a>
             </li>
-            <li><a href="/#jatekok" style="color: #365a7d; font-weight: 800;">Ismeretterjesztő játékok</a></li>
+            <li><a href="/jatekok" style="color: #365a7d; font-weight: 800;">Ismeretterjesztő játékok</a></li>
             <li><a href="/web-gyogyszeresz" style="color: #2E7D32; font-weight: 800;">Web gyógyszerész</a></li>
             <li><a href="/#nyitvatartas">Nyitvatartás</a></li>
             <li><a href="/#terkep-szekcio">Térkép</a></li>
@@ -592,7 +591,7 @@ setInterval(updateQuickPhone, 30000);
     <div class="pwa-pill-nav" id="pwa-pill-nav">
         <span class="pwa-pill-lens" id="pwa-pill-lens" aria-hidden="true"></span>
         <a href="/#akciok-szekcio" class="pwa-pill-item" data-key="akciok-szekcio">Akciók</a>
-        <a href="/#jatekok" class="pwa-pill-item" data-key="jatekok">Játékok</a>
+        <a href="/jatekok" class="pwa-pill-item" data-key="jatekok">Játékok</a>
         <a href="/web-gyogyszeresz" class="pwa-pill-item" data-key="webgyogyszeresz">Web gyógyszerész</a>
         <a href="/#nyitvatartas" class="pwa-pill-item" data-key="nyitvatartas">Nyitvatartás</a>
         <a href="/#hirek" class="pwa-pill-item" data-key="hireink">Hírek</a>

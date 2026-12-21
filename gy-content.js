@@ -9,7 +9,7 @@
   /* Tiszta URL-ek: a régi „.html” végű címek (pl. a nyomtatott QR-kódok) továbbra is működnek, de a böngésző címsorából eltűnik a kiterjesztés
      (újratöltés nélkül). Kivétel: a KEEP_HTML listában lévő oldalak (ha valamelyik oldalnál a tiszta cím nem működne), ezek .html végűek maradnak. */
   var KEEP_HTML = {};
-  var GY_PG = (W.location.pathname.split('/').pop() || 'index').replace(/\.html$/i, '').toLowerCase();
+  var GY_PG = (function () { var sg = W.location.pathname.split('/').filter(Boolean); return ((sg.length > 1 && sg[0].toLowerCase() === 'receptek') ? 'receptek' : (W.location.pathname.split('/').pop() || 'index')).replace(/\.html$/i, '').toLowerCase(); })();   // a /receptek/<recept> aloldalak is „receptek”
   try {
     var p0 = W.location.pathname, p1 = p0.replace(/(^|\/)index\.html$/i, '$1');
     if (!KEEP_HTML[GY_PG]) p1 = p1.replace(/\.html$/i, '');
@@ -58,9 +58,10 @@
      weboldal beágyazott ikon-készletéből (#ico-név) rak ki ikont – a szöveg elején, közben vagy végén. Minden tartalom szövegként kerül az oldalra. */
   var BTN_TONES = { zold: 1, kek: 1, sotetzold: 1, vilagoskek: 1, narancs: 1, piros: 1, grafit: 1, 'kontur-zold': 1, 'kontur-kek': 1, feher: 1 };
   var PAN_TONES = { feher: 1, zold: 1, kek: 1, szurke: 1 };
-  var EXTRA_IDS = ['szolgaltatasok', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];
+  var EXTRA_IDS = ['szolgaltatasok', 'szolg-bal', 'szolg-jobb', 'nyitvatartas', 'terkep-szekcio', 'kapcsolat'];   // szolg-bal / szolg-jobb: a szolgáltatások két doboza
   var CBCSS = '.gy-cpanel.gy-pt-zold{background:#f2f9f3}.gy-cpanel.gy-pt-kek{background:#eef3f8}.gy-cpanel.gy-pt-szurke{background:#f6f7f8}.gy-cpanel.gy-pt-feher{background:#fff}' +
     '.gy-cp-in{max-width:880px;margin:0 auto}.gy-extra{margin-top:26px}' +
+    '.gy-extra-box{margin-top:10px;text-align:left}.gy-extra-box .gy-cb-h{font-size:1rem;margin:10px 0 4px}.gy-extra-box .gy-cb-p{font-size:.95rem;margin:4px 0;line-height:1.55}.gy-extra-box .gy-cb-ul{display:block;margin:6px 0}.gy-extra-box .gy-cb-row{justify-content:flex-start;margin:10px 0 2px}.gy-extra-box .gy-cb-btn{min-height:40px;padding:9px 16px;font-size:.92rem}' +
     '.gy-cb-h{font-size:1.3rem;font-weight:800;color:#16222d;margin:24px 0 8px}.gy-cb-p{color:#3b4a57;line-height:1.7;margin:8px 0;font-size:1.02rem}' +
     '.gy-cb-ul{list-style:none;margin:10px auto;padding:0;display:inline-block;text-align:left;max-width:100%}.gy-cb-ul li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;color:#16222d;line-height:1.55}.gy-cb-ul li:before{content:"";flex:0 0 7px;height:7px;margin-top:.6em;border-radius:50%;background:#2E7D32}' +
     '.gy-ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.17em;flex:none;margin:0 .15em;animation:none}' +
@@ -407,8 +408,28 @@
   function cleanRecipe(r) {
     function s(v) { return esc(typeof v === 'string' ? v : ''); }
     function a(v) { return (Array.isArray(v) ? v : []).filter(function (x) { return typeof x === 'string' && x.trim(); }).map(esc); }
-    return { name: s(r.name), cat: s(r.cat) || 'Egyéb', desc: s(r.desc), serv: s(r.serv), prep: s(r.prep), cook: s(r.cook), oven: s(r.oven),
+    var cs = a(r.cats).slice(0, 12); if (!cs.length) cs = [s(r.cat) || 'Egyéb'];
+    var ph = (Array.isArray(r.photos) ? r.photos : []).filter(function (p) { return p && okRecPhoto(p.src); }).slice(0, 12)
+      .map(function (p) { return { src: esc(p.src), cap: s(p.cap).slice(0, 200) }; });
+    return { name: s(r.name), cat: cs[0], cats: cs, photos: ph, desc: s(r.desc), serv: s(r.serv), prep: s(r.prep), cook: s(r.cook), oven: s(r.oven),
              ingredients: a(r.ingredients), steps: a(r.steps), tip: s(r.tip), allergens: s(r.allergens) };
+  }
+  /* recept-fényképek: csak a saját kepek/receptek/ mappából; az admin előnézetében (még közzé nem tett kép) JPEG adat-URL is lehet */
+  function okRecPhoto(p) {
+    if (typeof p !== 'string') return false;
+    if (/^kepek\/receptek\/[A-Za-z0-9_\-.]+\.(jpe?g|png|webp)$/i.test(p) && p.indexOf('..') < 0) return true;
+    return !!W.GY_PREVIEW && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p);
+  }
+  function recipeCats() {         // null = nincs szerkesztett kategórialista: az oldal az első előfordulás szerinti sorrendet használja
+    if (!Array.isArray(C.receptek) || !Array.isArray(C.receptekKat)) return null;
+    var map = [], n = 0, out = [];
+    C.receptek.forEach(function (r) { map.push(r && typeof r.name === 'string' && r.name.trim() ? n++ : -1); });
+    C.receptekKat.forEach(function (k) {
+      if (!k || typeof k.name !== 'string' || !k.name.trim() || !Array.isArray(k.idx)) return;
+      var idx = []; k.idx.forEach(function (j) { if (typeof j === 'number' && j >= 0 && j < map.length && map[j] >= 0 && idx.indexOf(map[j]) < 0) idx.push(map[j]); });
+      if (idx.length) out.push({ name: esc(k.name.trim().slice(0, 40)), idx: idx });
+    });
+    return out.length ? out : null;
   }
   function recipes() {            // null = nincs szerkesztett lista, marad a beégetett
     if (!Array.isArray(C.receptek)) return null;
@@ -556,7 +577,7 @@
   function firstText(el) { for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && c.nodeValue.trim()) return c; return null; }
   function setText(el, v, max) { if (!el || typeof v !== 'string' || !v.trim()) return; var n = firstText(el), s = v.trim().slice(0, max); if (n) n.nodeValue = ' ' + s + ' '; else el.appendChild(D.createTextNode(s)); }
   function okPath(p) { return typeof p === 'string' && /^[A-Za-z0-9_\-.\/]+$/.test(p) && p.indexOf('..') < 0; }
-  function okHref(h) { return typeof h === 'string' && h.length < 400 && !/[\s"'<>\\]/.test(h) && h.indexOf('..') < 0 && (/^https:\/\//i.test(h) || /^(tel|mailto):[A-Za-z0-9+@._%-]+$/.test(h) || /^#[A-Za-z0-9_-]+$/.test(h) || /^[A-Za-z0-9_][A-Za-z0-9_\-.\/]*(#[A-Za-z0-9_-]+)?$/.test(h)); }
+  function okHref(h) { return typeof h === 'string' && h.length < 400 && !/[\s"'<>\\]/.test(h) && h.indexOf('..') < 0 && (/^https:\/\//i.test(h) || /^(tel|mailto):[A-Za-z0-9+@._%-]+$/.test(h) || /^#[A-Za-z0-9_-]+$/.test(h) || /^\/(?!\/)[A-Za-z0-9_\-\/]*(\?[A-Za-z0-9_=&%.\-]*)?(#[A-Za-z0-9_-]+)?$/.test(h) || /^[A-Za-z0-9_][A-Za-z0-9_\-.\/]*(#[A-Za-z0-9_-]+)?$/.test(h)); }   /* a / jellel kezdődő belső cím (pl. /jatekok) is érvényes – az admin is elfogadja */
   var ARROW = '<svg class="ico ico-arrow-right"><use href="#ico-arrow-right"></use></svg>';
   var DOCICO = { steth: 'ico-stethoscope', house: 'ico-house-medical' };
   function svgIco(id) { return D.getElementById(id) ? '<svg class="ico ' + id + '"><use href="#' + id + '"></use></svg>' : ''; }
@@ -627,6 +648,26 @@
       });
     }
   }
+  /* ---------- telepített alkalmazás (PWA): a felugró ablakok a fejléc alatt kezdődnek ----------
+     A státuszsor (óra, akkumulátor) az oldal fölé rajzolódik; a középre igazított ablakok teteje és a bezáró gombjuk ide csúszott ki.
+     Itt minden ablak teteje a fejléc alá kerül (fejléc: 60px + a biztonsági sáv), az ablak pedig a maradék helyen belül görgethető. */
+  (function () {
+    var st = D.createElement('style'); st.id = 'gy-pwa-popups';
+    st.textContent = '@media (display-mode: standalone){' +
+      ':root{--gyp-t:calc(68px + env(safe-area-inset-top,0px));--gyp-b:calc(16px + env(safe-area-inset-bottom,0px))}' +
+      '.gy-nlp{padding:var(--gyp-t) 14px var(--gyp-b)!important;align-items:flex-start!important;box-sizing:border-box}' +      /* hírlevél-ablak */
+      '.gy-nlp>*{margin:auto!important}' +
+      '.modal-overlay,.qj-modal{padding:var(--gyp-t) 14px var(--gyp-b)!important;box-sizing:border-box}' +                    /* játékszabály, QR-játék ablakai */
+      '.modal-box,.qj-modal-box{max-height:calc(100vh - var(--gyp-t) - var(--gyp-b))!important;max-height:calc(100dvh - var(--gyp-t) - var(--gyp-b))!important}' +
+      '.chat-modal{padding:var(--gyp-t) 16px var(--gyp-b)!important}' +                                                       /* kórokozó-napló */
+      '.gyszt-modal-style{padding-top:var(--gyp-t)!important;padding-bottom:var(--gyp-b)!important}' +                          /* süti-beállítások */
+      '.news-modal{padding-top:var(--gyp-t)!important}.news-content{margin-top:0!important}' +                                  /* hírek */
+      '#gyai{height:min(620px,calc(100vh - var(--gyp-t) - 100px - env(safe-area-inset-bottom,0px)))!important;height:min(620px,calc(100dvh - var(--gyp-t) - 100px - env(safe-area-inset-bottom,0px)))!important}' +   /* AI-asszisztens */
+      '#gy-lb button,.qj-lb .qj-x{top:calc(12px + env(safe-area-inset-top,0px))!important}' +                                   /* nagyított kép bezáró gombja */
+      '}';
+    D.head.appendChild(st);
+  })();
+
   /* ---------- hírek: a képek nagyíthatók (koppintás/kattintás: megnyit, újabb koppintás: nagyít; × vagy Esc: bezár) ---------- */
   (function () {
     var st = D.createElement('style');
@@ -708,7 +749,7 @@
     return el;
   }
   /* ---------- menü (fejléc fülei) és főoldali panelek sorrendje ---------- */
-  var NAVKEY = [['news-menu-btn', 'hirek'], ['#akciok-szekcio', 'akciok'], ['#szolgaltatasok', 'szolgaltatasok'], ['#jatekok', 'jatekok'], ['web-gyogyszeresz', 'webgyogyszeresz'], ['#nyitvatartas', 'nyitvatartas'], ['#terkep-szekcio', 'terkep'], ['#kapcsolat', 'kapcsolat']];
+  var NAVKEY = [['news-menu-btn', 'hirek'], ['#akciok-szekcio', 'akciok'], ['#szolgaltatasok', 'szolgaltatasok'], ['jatekok', 'jatekok'], ['web-gyogyszeresz', 'webgyogyszeresz'], ['#nyitvatartas', 'nyitvatartas'], ['#terkep-szekcio', 'terkep'], ['#kapcsolat', 'kapcsolat']];
   function navKeyOf(li) {
     var a = li.querySelector('a'); if (!a) return '';
     if (a.id === 'news-menu-btn' || a.hasAttribute('data-news')) return 'hirek';
@@ -753,7 +794,7 @@
       EXTRA_IDS.forEach(function (id) {   // kiegészítő szövegek, sorok, gombok a meglévő paneleken (a panel végén)
         var el = D.getElementById(id), bl = XT[id];
         if (!el || !Array.isArray(bl) || !bl.length || el.getElementsByClassName('gy-extra').length) return;
-        ensureCbCss(); var box = D.createElement('div'); box.className = 'gy-extra gy-cp-in'; buildBlocks(bl, box); if (box.childNodes.length) el.appendChild(box);
+        ensureCbCss(); var box = D.createElement('div'); box.className = /^szolg-(bal|jobb)$/.test(id) ? 'gy-extra gy-extra-box' : 'gy-extra gy-cp-in'; buildBlocks(bl, box); if (box.childNodes.length) el.appendChild(box);
       });
     }
   }
@@ -918,8 +959,8 @@
   }
 
   /* ---------- QR-játékok kártyái az „Ismeretterjesztő játékok” rácsban (a qr/index.js jegyzékből) ---------- */
-  function buildQrCards() {
-    var Q = W.GY_QR, grid = D.getElementById('game-grid'); if (!Q || !Array.isArray(Q.games) || !grid) return;
+  function buildQrCards(Qin) {
+    var Q = Qin || W.GY_QR, grid = D.getElementById('game-grid'); if (!Q || !Array.isArray(Q.games) || !grid) return;
     Q.games.forEach(function (g) {
       if (!g || !g.card || g.active === false || !/^[a-z0-9]{4,20}$/.test(String(g.id || '')) || D.querySelector('[data-qrcard="' + g.id + '"]')) return;
       var a = D.createElement('a'); a.className = 'card'; a.setAttribute('data-card', 'qr-' + g.id); a.setAttribute('data-qrcard', g.id); a.setAttribute('data-cat', 'kviz video gyerek'); a.href = '/qrjatek?e=' + encodeURIComponent(g.id);
@@ -1063,7 +1104,7 @@ if (h === 'Szolgáltató') t.insertAdjacentHTML('beforeend', '<tr><td>Google Ire
   W.GY = {
     contact: contact, hours: hours, days: DAYS, cookieVersion: W.GY_COOKIE_VER, content: C,
     isOpen: isOpen, nextOpen: nextOpen, hoursCompact: hoursCompact, newsAlert: newsAlert, newsSeen: newsSeen, renderTestimonials: renderTestimonials, hoursText: hoursText, updatePhone: updatePhone, updateStatus: updateStatus,
-    recipes: recipes, colorings: colorings, renderNews: renderNews, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
+    buildQr: function (Q) { buildQrCards(Q); }, recipes: recipes, recipeCats: recipeCats, colorings: colorings, renderNews: renderNews, ads: ads, sanitize: sanitize, esc: esc, stats: (C.stats && typeof C.stats === 'object') ? C.stats : null,
     footerContact: function () { return [contact.addressShort, 'Tel.: ' + contact.phone + ' · ' + contact.email, 'gyogyszertarorgovany.hu']; }
   };
 
